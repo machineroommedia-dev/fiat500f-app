@@ -152,6 +152,7 @@ label.op input{width:100%;accent-color:var(--acc);height:32px}
 .pr .go3d{width:40px;min-height:32px;border:1px solid var(--acc);border-radius:6px;color:var(--acc);font:700 12px Archivo,system-ui,sans-serif;cursor:pointer;text-align:center}
 .pr.hit{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:6px}.pr.flash{animation:fl 1.6s ease-out}@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 45%,transparent)}100%{background:transparent}}
 #card .cchip{border:0;background:color-mix(in srgb,var(--acc) 16%,transparent);color:inherit;font:700 13px ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:5px;cursor:pointer;margin:1px 0}
+@media(min-width:701px){#stage.catopen #card{right:calc(min(460px,100%) + 12px)}}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:9}
 #toast[hidden]{display:none}
 </style>
@@ -645,7 +646,7 @@ let ISO=true,isoSaved=[];
 function isoOff(){isoSaved.forEach(([m,t,o,d])=>{m.transparent=t;m.opacity=o;m.depthWrite=d;m.needsUpdate=true;});isoSaved=[];}
 function isoOn(){isoOff();if(!ISO||!sel||sel===shell)return;const keep=new Set(selM.map(x=>x[0]));root.traverse(o=>{if(!o.isMesh||keep.has(o)||o===shell||!o.material||o.material.userData.__iso)return;const m=o.material;if(m.userData.__iso)return;isoSaved.push([m,m.transparent,m.opacity,m.depthWrite]);m.transparent=true;m.opacity=Math.min(m.opacity,.13);m.depthWrite=false;m.needsUpdate=true;});}
 function unselect(){isoOff();selM.forEach(([o,e])=>o.material.emissive.copy(e));selM=[];sel=null;card.hidden=true;if(typeof markHits==='function')markHits();}
-function select(m){unselect();sel=m;if(m!==shell){let t=m;while(t.parent&&t.parent.userData===m.userData)t=t.parent;t.traverse(o=>{if(o.isMesh&&o.userData===m.userData){selM.push([o,o.material.emissive.clone()]);o.material.emissive.set('#ffffff').multiplyScalar(.35);}});}
+function select(m){unselect();sel=m;if(m!==shell){const inf=m.userData.info,seen=new Set();picks.filter(p=>p.userData.info===inf).forEach(p=>{let t=p;while(t.parent&&t.parent.userData&&t.parent.userData.info===inf)t=t.parent;t.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.info===inf&&!seen.has(o)){seen.add(o);selM.push([o,o.material.emissive.clone()]);o.material.emissive.set('#ffffff').multiplyScalar(.35);}});});}
 const {t,d,s}=m.userData.info;card.style.setProperty('--c',COL[m.userData.layer]);
 document.getElementById('ck').textContent=NAME[m.userData.layer];
 document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;}else f.hidden=true;}
@@ -664,8 +665,8 @@ const drawer=document.getElementById('catDrawer'),cq=document.getElementById('cq
 let CATD=null,cg=null,tvFilter=null,lastRows=[];
 const linked=code=>picks.filter(m=>m.userData.info&&m.userData.info.tav&&m.userData.info.tav.includes(code));
 cgrp.innerHTML=`<button data-g="" aria-pressed="true">Tutti</button>`+Object.entries(GRP).map(([k,v])=>`<button data-g="${k}" aria-pressed="false">${k} · ${v}</button>`).join('');
-function openCat(tv){drawer.hidden=false;catOpen.setAttribute('aria-expanded','true');tvFilter=tv||null;if(tv){cq.value='';}loadCat().then(renderCat);if(!tv)setTimeout(()=>cq.focus(),50);}
-function closeCat(){drawer.hidden=true;catOpen.setAttribute('aria-expanded','false');}
+function openCat(tv){drawer.hidden=false;stage.classList.add('catopen');catOpen.setAttribute('aria-expanded','true');tvFilter=tv||null;if(tv){cq.value='';}loadCat().then(renderCat);if(!tv)setTimeout(()=>cq.focus(),50);}
+function closeCat(){drawer.hidden=true;stage.classList.remove('catopen');catOpen.setAttribute('aria-expanded','false');}
 catOpen.addEventListener('click',()=>drawer.hidden?openCat():closeCat());
 document.getElementById('catClose').addEventListener('click',closeCat);
 document.getElementById('ccat').addEventListener('click',()=>{const tv=sel&&sel.userData.info.tav;if(tv)openCat(tv);});
@@ -697,7 +698,7 @@ let m=ms.find(o=>!inSp(o))||ms[0];const L=m.userData.layer;if(inSp(m)==='sp'&&!s
 if(!state.on[L]){state.on[L]=true;apply();}select(m);const w=new THREE.Vector3();new THREE.Box3().setFromObject(m).getCenter(w);if(m===shell||!isFinite(w.x))w.set(0,.55,0);
 fly([w.x+.9,w.y+.6,w.z+.9],[w.x,w.y,w.z]);if(innerWidth<=700)closeCat();}
 document.getElementById('isoBtn').addEventListener('click',e=>{ISO=!ISO;e.currentTarget.setAttribute('aria-pressed',ISO);ISO?isoOn():isoOff();});
-document.getElementById('cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const code=b.dataset.cc;tvFilter=null;cg=null;cgrp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.g));drawer.hidden=false;catOpen.setAttribute('aria-expanded','true');cq.value=code;loadCat().then(()=>{renderCat();markHits();const row=[...clist.querySelectorAll('[data-code]')].find(x=>x.dataset.code===code);if(row){const pr=row.closest('.pr');pr.classList.add('flash');pr.scrollIntoView({block:'center'});setTimeout(()=>pr.classList.remove('flash'),1700);}});});
+document.getElementById('cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const code=b.dataset.cc;tvFilter=null;cg=null;cgrp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.g));drawer.hidden=false;stage.classList.add('catopen');catOpen.setAttribute('aria-expanded','true');cq.value=code;loadCat().then(()=>{renderCat();markHits();const row=[...clist.querySelectorAll('[data-code]')].find(x=>x.dataset.code===code);if(row){const pr=row.closest('.pr');pr.classList.add('flash');pr.scrollIntoView({block:'center'});setTimeout(()=>pr.classList.remove('flash'),1700);}});});
 addEventListener('claude:export',e=>e.detail&&e.detail.setRows&&e.detail.setRows('#catList',lastRows));
 /* ---------- Vista esplosa ---------- */
 const EXO={scocca:[0,1.05,0,0],abitacolo:[0,.5,0,.12],telaio:[0,-.18,0,0],motore:[-.8,.12,0,.12],freni:[0,0,0,.42],ruote:[0,0,0,.62],sterzo:[.42,0,0,.22],elettrico:[0,.28,0,.18],carburante:[.38,.2,0,.1]};
