@@ -435,9 +435,9 @@ deco(tappoS,new THREE.CylinderGeometry(.012,.012,.006,12),[0,.02,0],{color:'#2a2
 deco(lfr,new THREE.CylinderGeometry(.018,.018,.02,16),[0,.045,0],{color:'#2c3a2f',roughness:.5});
 deco(lfr,new THREE.CylinderGeometry(.03,.03,.045,20),[0,-.01,0],{color:'#f2d36a',transparent:true,opacity:.6,roughness:.2});
 const RS=I('Ruota di scorta','In piedi sul lato destro del vano anteriore, trattenuta da una cinghia. Controlla la pressione insieme alle altre gomme e sostituiscila come le altre dopo 6–8 anni.','Manuale: Attrezzi e ricambi');
-const sp=add('ruote',TG,[1.14,.57,-.33],RS,{color:'#24282d',roughness:.88,side:THREE.DoubleSide});[-.03,-.01,.01,.03].forEach(dz=>deco(sp,new THREE.TorusGeometry(.2722,.0032,6,72),[0,0,dz],{color:'#121416',roughness:1}));
+const sp=add('ruote',TG,[1.02,.53,-.30],RS,{color:'#24282d',roughness:.88,side:THREE.DoubleSide});[-.03,-.01,.01,.03].forEach(dz=>deco(sp,new THREE.TorusGeometry(.2722,.0032,6,72),[0,0,dz],{color:'#121416',roughness:1}));
 deco(sp,cylZ(.155,.05,32),[0,0,0],{color:'#b9c0c7',metalness:.7,roughness:.3});
-deco(sp,new THREE.BoxGeometry(.03,.012,.14),[0,.278,0],{color:'#2a2d30',roughness:.7});
+deco(sp,new THREE.BoxGeometry(.03,.012,.14),[0,.278,0],{color:'#2a2d30',roughness:.7});sp.rotation.x=.3;
 box('telaio',[.66,.008,.95],[1.04,.30,0],I('Tappeto vano anteriore','Rivestimento in finta pelle granulata sul fondo del vano bagagli: sollevalo ogni tanto per controllare che sotto non ristagni acqua.','Manuale: Carrozzeria, antiruggine e rimessaggio'),{color:'#55585b',roughness:.75,metalness:0});
 line('ruote',[[.74,.33,.30],[.73,.36,.20],[.72,.34,-.10],[.80,.32,-.25]],.009,I('Manovella del cric','Attrezzo di bordo per alzare l\'auto con il cric: tienila nel vano con la chiave per i bulloni ruota.','Manuale: Attrezzi e ricambi'),{color:'#3a3d40',metalness:.6,roughness:.45});
 }
@@ -446,7 +446,7 @@ line('ruote',[[.74,.33,.30],[.73,.36,.20],[.72,.34,-.10],[.80,.32,-.25]],.009,I(
 const g=new THREE.PlaneGeometry(.72,.66,36,1);g.rotateX(-Math.PI/2);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i)-.20;pa.setX(i,x);pa.setY(i,top(x)+.052);}g.computeVertexNormals();
 const roof=add('scocca',g,[0,0,0],I('Tetto apribile in tela','Capote in tela gommata che si arrotola all\'indietro. Pulisci le guide e la tela con prodotti neutri; se entra acqua controlla guarnizioni e scarichi.','Manuale: Carrozzeria, antiruggine e rimessaggio'),{color:'#1b1c1f',roughness:.85,metalness:0,side:THREE.DoubleSide});
 [.14,-.08,-.30,-.52].forEach(x=>deco(roof,cylZ(.006,.66,8),[x,top(x)+.055,0],{color:'#2b2d31',roughness:.7}));
-[.34,-.34].forEach(z=>deco(roof,new THREE.BoxGeometry(.72,.008,.012),[-.2,top(-.2)+.054,z],{color:'#d8dcdf',metalness:.9,roughness:.2}));}
+[.34,-.34].forEach(z=>{const pp=[];for(let k=0;k<=12;k++){const x=.16-k*.06;pp.push(new THREE.Vector3(x,top(x)+.056,z));}deco(roof,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp),48,.005,6,false),[0,0,0],{color:'#d8dcdf',metalness:.9,roughness:.2});});}
 {const pts=[[-1.10,.60,-.30],[-.98,.50,-.30],[-.84,.38,-.22],[-.70,.31,-.12],[-.58,.29,-.06]];const c=new THREE.CatmullRomCurve3(pts.map(V));
 const hd=add('motore',new THREE.TubeGeometry(c,64,.03,12,false),[0,0,0],I('Tubo aria riscaldamento','Manicotto corrugato che porta l\'aria calda dal convogliatore del motore verso l\'abitacolo, lungo il tunnel. Se è rotto o staccato il riscaldamento non scalda e possono entrare odori di scarico.','Manuale: Motore'),{color:'#18191b',roughness:.8,metalness:0});
 for(let k=1;k<30;k++){const t=k/30,p=c.getPointAt(t),tg=c.getTangentAt(t);const r=deco(hd,new THREE.TorusGeometry(.031,.004,6,20),[p.x,p.y,p.z],{color:'#0f1012',roughness:.85});r.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tg);}
