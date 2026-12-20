@@ -280,7 +280,7 @@ const dyn=cyl('motore',.055,.24,[-1.22,.78,.02],'x',I('Dinamo','Ricarica la batt
 const pdyn=cyl('motore',.05,.03,[-1.36,.78,.02],'x',I('Puleggia dinamo','Puleggia regolabile con spessori: aggiungendo o togliendo spessori si regola la tensione della cinghia.','Manuale: Motore · Cinghia'));
 const belt=curve('motore',[[-1.375,.47,.04],[-1.375,.40,.09],[-1.375,.33,.04],[-1.375,.33,-.04],[-1.375,.40,-.09],[-1.375,.47,-.04],[-1.375,.80,-.06],[-1.375,.83,.02],[-1.375,.80,.08]],.012,I('Cinghia dinamo e ventola','Deve flettere circa 1–1,5 cm premendo a metà del tratto lungo. Senza cinghia non c\'è raffreddamento: tienine sempre una di scorta.','Manuale: Motore · Cinghia'),{color:'#222'},true);
 const carb=box('motore',[.08,.10,.08],[-1.02,.76,.14],I('Carburatore Weber 26 IMB','Dosa la miscela aria-benzina. Si regolano minimo e miscela a motore caldo; getti puliti solo con aria compressa.','Manuale: Motore · Carburatore'));
-const fair=cyl('motore',.09,.06,[-1.02,.86,.14],'y',I('Filtro aria','Va pulito ogni anno o ogni 3.000 km; sostituisci l\'elemento se è di carta.','Manuale: Motore · Carburatore e filtro aria'));
+const fair=cyl('motore',.09,.15,[-1.12,.74,.33],'y',I('Filtro aria','Scatola cilindrica sul lato sinistro del vano, collegata al carburatore dal gomito in gomma. Va pulito ogni anno o ogni 3.000 km; sostituisci l\'elemento se è di carta.','Manuale: Motore · Carburatore e filtro aria'));
 const fr=cyl('motore',.11,.06,[-.98,.40,0],'x',I('Campana frizione','Monodisco a secco. Corsa a vuoto del pedale indicativa 20–30 mm. Dopo una lunga sosta il disco può incollarsi al volano.','Manuale: Frizione, cambio e trasmissione'));
 const gbx=box('motore',[.30,.22,.30],[-.78,.38,0],I('Cambio e differenziale','Cambio a 4 marce non sincronizzate, in blocco con il differenziale. Olio SAE 90 EP, circa 1,1 litri, livello al bordo del foro laterale.','Manuale: Frizione, cambio e trasmissione'));
 [.14,-.14].forEach(z=>line('motore',[[-.8,.33,z],[-.86,.29,z*2],[-.92,.27,z>0?.46:-.46]],.022,I('Semiasse '+(z>0?'sinistro':'destro'),'Porta il moto dal differenziale alla ruota posteriore. Controlla ogni anno giunti e cuffie in gomma.','Manuale: Frizione, cambio e trasmissione · Semiassi')));
@@ -310,7 +310,7 @@ cyl('elettrico',.045,.17,[-.80,.33,-.21],'x',I('Motorino di avviamento','Montato
 line('elettrico',[[.80,.33,-.40],[.55,.28,-.16],[-.55,.28,-.16],[-.72,.31,-.21]],.01,I('Cavo batteria–motorino','Cavo di grossa sezione dalla batteria nel vano anteriore al motorino sul cambio, lungo il pianale. Deve essere ben serrato e senza ossido sui capicorda.','Manuale: Accensione e impianto elettrico'),{color:'#c22'});
 cyl('elettrico',.008,.12,[.05,.42,.03],'y',I('Leva di avviamento','Leva sul tunnel dietro la leva del cambio: tirandola si aziona il motorino di avviamento.','Manuale: Rimessa in moto · Fase 7'));
 line('elettrico',[[.05,.36,.03],[-.5,.29,-.05],[-.78,.31,-.16]],.004,I('Comando leva di avviamento','Collega la leva di avviamento al motorino sul cambio.','Manuale: Diagnosi dei guasti'),{color:'#9a8a3a'});
-cyl('elettrico',.032,.11,[-1.04,.70,-.20],'y',I('Bobina','Trasforma i 12 V in alta tensione per le candele.','Manuale: Accensione e impianto elettrico'));
+const bob=cyl('elettrico',.034,.12,[-1.30,.66,-.42],'y',I('Bobina','Fissata con una fascetta alla fiancata destra del vano motore. Trasforma i 12 V in alta tensione per le candele: controlla che la torretta centrale sia pulita e senza crepe.','Manuale: Accensione e impianto elettrico'));
 cyl('elettrico',.034,.09,[-1.10,.72,-.10],'y',I('Spinterogeno','Contiene puntine (distanza indicativa 0,42–0,48 mm), condensatore e camma. Anticipo iniziale circa 10° prima del PMS.','Manuale: Accensione · Puntine e anticipo'));
 [-1.11,-1.25].forEach((x,i)=>cyl('elettrico',.014,.07,[x,.70,-.1],'z',I('Candela cilindro '+(i+1),'Distanza elettrodi 0,5–0,6 mm. Punta nocciola = carburazione corretta.','Manuale: Accensione · Candele')));
 box('elettrico',[.06,.08,.03],[-.95,.76,-.46],I('Regolatore di tensione','Controlla la carica della dinamo verso la batteria e comanda la spia rossa di carica.','Manuale: Accensione e impianto elettrico'));
@@ -331,9 +331,9 @@ line('elettrico',[[.50,.78,.10],[.56,.72,-.1],[.58,.70,-.25]],.007,I('Cavi fusib
 /* ---------- Alimentazione benzina ---------- */
 const tank=box('carburante',[.32,.20,.55],[1.12,.50,-.1],I('Serbatoio benzina','Nel vano anteriore, circa 21 litri. Dopo una lunga sosta va svuotato e pulito: la benzina vecchia diventa vernice.','Manuale: Fluidi · Rimessa in moto · Fase 4'),{transparent:true,opacity:.8});
 cyl('carburante',.03,.08,[1.14,.64,-.3],'y',I('Bocchettone','Tappo del serbatoio, nel vano anteriore.','Manuale: Fluidi'));
-line('carburante',[[.98,.42,-.15],[.62,.27,-.08],[-.55,.27,-.08],[-.90,.50,-.10],[-.98,.60,-.02]],.008,I('Tubo benzina','Dal serbatoio al motore lungo il pianale. I tratti in gomma si crepano: sostituiscili se induriti.','Manuale: Motore · Carburatore'));
-box('carburante',[.05,.06,.05],[-.98,.62,0],I('Pompa benzina meccanica','Azionata dal motore. La membrana interna si secca con gli anni: dopo una lunga sosta va revisionata con il kit.','Manuale: Rimessa in moto · Fase 4'));
-line('carburante',[[-.98,.65,0],[-1.0,.72,.08],[-1.02,.73,.12]],.007,I('Tubo pompa–carburatore','Ultimo tratto verso il carburatore.','Manuale: Motore · Carburatore'));
+line('carburante',[[.98,.42,-.15],[.62,.27,-.08],[-.55,.27,-.08],[-.78,.42,.20],[-.85,.50,.24]],.008,I('Tubo benzina','Dal serbatoio al motore lungo il pianale. I tratti in gomma si crepano: sostituiscili se induriti.','Manuale: Motore · Carburatore'));
+const pbz=cyl('carburante',.034,.035,[-1.0,.52,.22],'x',I('Pompa benzina meccanica','Azionata dal motore. La membrana interna si secca con gli anni: dopo una lunga sosta va revisionata con il kit.','Manuale: Rimessa in moto · Fase 4'));
+curve('carburante',[[-1.0,.555,.22],[-1.0,.66,.215],[-1.0,.77,.19],[-1.01,.80,.16],[-1.02,.79,.14]],.008,I('Tubo pompa–carburatore','Tubo in gomma telata dalla pompa al carburatore. Con la benzina moderna la gomma si indurisce: sostituiscilo se è crepato o rigido.','Manuale: Motore · Carburatore'));
 
 /* ---------- Sterzo e sospensioni ---------- */
 box('sterzo',[.08,.08,.12],[.98,.40,.22],I('Scatola sterzo','Olio SAE 90 EP, circa 0,12 litri. Gioco al volante: massimo un paio di centimetri sul bordo.','Manuale: Sterzo, sospensioni e ingrassaggio'));
@@ -360,7 +360,7 @@ deco(blk,new THREE.BoxGeometry(.305,.012,.435),[0,.06,0],{color:'#8d9298',metaln
 deco(conv,new THREE.TorusGeometry(.085,.008,8,48),[0,0,-.075],{color:'#c77a2a'});for(let k=0;k<8;k++)deco(conv,new THREE.BoxGeometry(.16,.006,.006),[0,0,-.074],{color:'#9a5a1e'},[0,0,k*Math.PI/8]);
 [-.08,.08].forEach(dx=>deco(dyn,ringX(.057,.005),[dx,0,0],CHROME));deco(dyn,cylX(.04,.02),[.13,0,0],DARK);[-.02,.02].forEach(dz=>deco(dyn,new THREE.CylinderGeometry(.005,.005,.02,8),[.04,.06,dz],CHROME));
 deco(carb,new THREE.CylinderGeometry(.026,.026,.05,20),[0,-.045,-.05],{color:'#c9ccd0',metalness:.7,roughness:.3});deco(carb,cylZ(.006,.12,8),[0,.02,0],CHROME);
-fair.geometry=new THREE.CylinderGeometry(.115,.1,.05,36);deco(fair,new THREE.BoxGeometry(.05,.012,.012),[0,.035,0],CHROME);deco(fair,new THREE.TorusGeometry(.112,.005,6,48),[0,.02,0],{color:'#9a5a1e'},[Math.PI/2,0,0]);
+fair.geometry=new THREE.CylinderGeometry(.09,.09,.15,40);deco(fair,new THREE.CylinderGeometry(.094,.094,.02,40),[0,.08,0],{color:'#1b1e21',metalness:.4,roughness:.3});deco(fair,new THREE.SphereGeometry(.07,28,10,0,Math.PI*2,0,Math.PI/2),[0,.085,0],{color:'#1b1e21',metalness:.4,roughness:.3},[0,0,0]);[-.03,.03].forEach(dy=>deco(fair,new THREE.TorusGeometry(.0915,.004,6,48),[0,dy,0],CHROME,[Math.PI/2,0,0]));deco(fair,new THREE.BoxGeometry(.02,.03,.012),[0,0,.093],CHROME);
 deco(marm,cylX(.02,.14,16),[-.09,-.03,.22],{color:'#6a5e52',metalness:.6,roughness:.4});[-.2,0,.2].forEach(dz=>deco(marm,new THREE.BoxGeometry(.125,.135,.008),[0,0,dz],{color:'#5e5246'}));
 deco(gbx,new THREE.BoxGeometry(.012,.225,.305),[.06,0,0],{color:'#8d9298',metalness:.6,roughness:.4});[[-.11,-.13],[.11,-.13],[-.11,.13],[.11,.13]].forEach(([dx,dz])=>deco(gbx,new THREE.CylinderGeometry(.008,.008,.012,10),[dx,.116,dz],{color:'#d8dde2',metalness:.9,roughness:.2}));
 [[-.05,.09,.04,'#c22'],[.05,.09,.04,'#222']].forEach(([dx,dy,dz,c])=>deco(bat,new THREE.CylinderGeometry(.012,.012,.02,14),[dx,dy,dz],{color:c,metalness:.3}));for(let k=0;k<6;k++)deco(bat,new THREE.CylinderGeometry(.009,.009,.01,10),[-.06+k*.024,.088,-.03],DARK);
@@ -369,7 +369,53 @@ deco(tank,new THREE.BoxGeometry(.33,.01,.56),[0,0,0],{color:'#2a8a58'});
 {const pb=(x,nm,tv)=>{const sg=x>0?1:-1;const pts=[[x-sg*.06,.34,-.56],[x,.33,-.46],[x+sg*.015,.33,0],[x,.33,.46],[x-sg*.06,.34,.56]].map(a=>new THREE.Vector3(...a));const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.022,10,false);g.scale(1,1.6,1);
 const m=add('telaio',g,[0,0,0],I(nm,'Lama paraurti cromata con fissaggi alla scocca. Controlla ruggine sotto la cromatura e lo stato delle staffe.','Manuale: Carrozzeria',tv),{color:'#e2e6ea',metalness:.95,roughness:.16});return m;};
 pb(1.53,'Paraurti anteriore','vedi tav. L3.06');pb(-1.53,'Paraurti posteriore','vedi tav. L3.07');
-[.1,-.1].forEach((z0,i)=>{const x0=i?-1.25:-1.11;curve('motore',[[x0,.62,z0*.2-.08],[x0-.04,.5,-.2],[-1.28,.36,-.24],[-1.36,.32,-.2]],.014,I('Collettore di scarico cilindro '+(i+1),'Porta i gas dalla testata alla marmitta. Guarnizioni bruciate causano scoppi in rilascio e odore di gas in abitacolo.','Manuale: Diagnosi dei guasti','vedi tav. A2.55'),{color:'#5a504a',metalness:.6,roughness:.5});});}
+[.1,-.1].forEach((z0,i)=>{const x0=i?-1.25:-1.11;curve('motore',[[x0,.62,z0*.2-.08],[x0-.04,.5,-.2],[-1.28,.36,-.24],[-1.36,.32,-.2]],.021,I('Collettore di scarico cilindro '+(i+1),'Porta i gas dalla testata alla marmitta. Guarnizioni bruciate causano scoppi in rilascio e odore di gas in abitacolo.','Manuale: Diagnosi dei guasti','vedi tav. A2.55'),{color:'#5a504a',metalness:.6,roughness:.5});});}
+/* dettagli dalla foto reale del vano motore */
+var ENG2=[];{
+const BLK={color:'#15181b',metalness:.4,roughness:.28},GRN={color:'#5fa874',roughness:.45,metalness:.05},HOSE={color:'#141618',roughness:.85,metalness:0};
+/* carburatore Weber: corpo, vaschetta, leva farfalla, viti */
+deco(carb,new THREE.BoxGeometry(.085,.025,.085),[0,.06,0],{color:'#2a2d30',metalness:.5,roughness:.35});
+deco(carb,cylZ(.022,.05,20),[.035,-.01,0],{color:'#c4bdae',metalness:.65,roughness:.35});
+[[-.03,.074,-.03],[.03,.074,-.03],[-.03,.074,.03],[.03,.074,.03]].forEach(q=>deco(carb,new THREE.CylinderGeometry(.006,.006,.008,10),q,CHROME));
+deco(carb,new THREE.BoxGeometry(.006,.035,.012),[-.045,.0,.03],{color:'#b87333',metalness:.8,roughness:.3});
+/* gomito aria carburatore–filtro */
+const elb=curve('motore',[[-1.02,.83,.14],[-1.03,.90,.17],[-1.07,.90,.26],[-1.11,.86,.32],[-1.12,.83,.33]],.026,I('Condotto aria carburatore','Gomito in gomma tra filtro aria e carburatore, fissato con due collari. Una crepa fa aspirare aria non filtrata e smagrisce la miscela.','Manuale: Motore · Carburatore e filtro aria'),BLK);
+[[-1.02,.84,.14],[-1.115,.845,.325]].forEach(q=>deco(elb,new THREE.TorusGeometry(.029,.004,6,32),q,CHROME,[Math.PI/2,0,0]));
+/* bocchettone olio con tappo a lobi */
+const boc=cyl('motore',.03,.14,[-.985,.86,-.09],'y',I('Bocchettone olio con tappo','Tromba di riempimento dell\'olio motore con tappo a vite. Rabbocca solo a motore fermo e controlla il livello con l\'astina; la guarnizione del tappo va cambiata se trasuda.','Manuale: Motore · Cambio olio'),BLK);
+deco(boc,new THREE.CylinderGeometry(.05,.05,.014,8),[0,.075,0],{color:'#b9b4aa',metalness:.75,roughness:.4});
+deco(boc,new THREE.CylinderGeometry(.018,.022,.01,16),[0,.086,0],{color:'#a8a399',metalness:.8,roughness:.35});
+deco(boc,new THREE.CylinderGeometry(.036,.03,.012,20),[0,-.07,0],BLK);
+/* guarnizione in sughero del coperchio punterie */
+deco(cop,new THREE.BoxGeometry(.326,.008,.466),[0,-.031,0],{color:'#9b7653',roughness:.9,metalness:0});
+/* tubo sfiato vapori olio verso il filtro */
+curve('motore',[[-1.16,.89,.14],[-1.16,.92,.22],[-1.14,.86,.29],[-1.13,.82,.30]],.011,I('Tubo sfiato vapori olio','Riporta i vapori del basamento al filtro aria. Se è ostruito l\'olio trasuda dalle guarnizioni.','Manuale: Motore'),BLK);
+/* occhiello di sollevamento */
+const occ=box('motore',[.008,.09,.035],[-1.345,.69,.0],I('Occhiello di sollevamento motore','Piastra con asola per agganciare il motore al paranco quando lo stacchi dalla scocca.','Manuale: Motore'),{color:'#c79e93',metalness:.65,roughness:.45});
+deco(occ,new THREE.TorusGeometry(.013,.004,8,24),[-.002,.028,0],{color:'#c79e93',metalness:.65,roughness:.45},[0,Math.PI/2,0]);
+deco(occ,cylX(.011,.014,6),[-.006,-.03,0],{color:'#c79e93',metalness:.65,roughness:.45});
+/* flange del collettore in ghisa */
+[-1.11,-1.25].forEach(x=>{const f=box('motore',[.05,.012,.05],[x,.615,-.10],I('Flangia collettore di scarico','Unisce il collettore alla testata con due dadi in ottone e una guarnizione: dopo la rimessa in moto ricontrolla il serraggio a caldo.','Manuale: Diagnosi dei guasti','vedi tav. A2.55'),{color:'#9a8f86',metalness:.35,roughness:.88});[-.016,.016].forEach(dz=>deco(f,new THREE.CylinderGeometry(.007,.007,.012,6),[0,.009,dz],{color:'#c69a4a',metalness:.85,roughness:.3}));ENG2.push(f);});
+/* bobina ramata con torretta e fascetta */
+deco(bob,new THREE.CylinderGeometry(.03,.034,.02,24),[0,.07,0],{color:'#6b4a2c',metalness:.7,roughness:.4});
+deco(bob,new THREE.CylinderGeometry(.009,.012,.03,12),[0,.093,0],{color:'#6b4a2c',metalness:.6,roughness:.45});
+deco(bob,new THREE.CylinderGeometry(.0355,.0355,.04,24),[0,-.01,0],{color:'#d9c9c4',roughness:.7,metalness:0});
+deco(bob,new THREE.BoxGeometry(.03,.02,.012),[0,.02,-.036],{color:'#3a3d40',metalness:.6,roughness:.4});
+/* cavi alta tensione verdi */
+[[-1.11,'1'],[-1.25,'2']].forEach(([x,n])=>curve('elettrico',[[-1.10,.77,-.10],[(x-1.10)/2,.80,-.16],[x,.74,-.16],[x,.70,-.14]],.005,I('Cavo candela cilindro '+n,'Cavo d\'accensione dallo spinterogeno alla candela. Guaina screpolata o cappuccio allentato = scintilla debole e motore che perde colpi.','Manuale: Accensione · Candele'),GRN));
+curve('elettrico',[[-1.30,.755,-.42],[-1.29,.82,-.36],[-1.18,.84,-.22],[-1.10,.79,-.12],[-1.10,.77,-.10]],.005,I('Cavo alta tensione bobina','Porta l\'alta tensione dalla bobina al centro del distributore.','Manuale: Accensione e impianto elettrico'),GRN);
+/* pompa benzina: coperchio, viti, raccordi */
+deco(pbz,cylX(.036,.01,28),[-.02,0,0],{color:'#9ea3a8',metalness:.7,roughness:.35});
+for(let k=0;k<6;k++){const a=k*Math.PI/3;deco(pbz,cylX(.004,.01,6),[-.026,Math.cos(a)*.029,Math.sin(a)*.029],CHROME);}
+deco(pbz,new THREE.CylinderGeometry(.006,.006,.02,10),[0,.04,0],{color:'#b87333',metalness:.8,roughness:.3});
+deco(pbz,cylZ(.006,.03,10),[0,0,-.045],{color:'#b87333',metalness:.8,roughness:.3});
+/* filtro benzina trasparente in linea */
+const fb=cyl('carburante',.019,.06,[-.88,.50,.24],'x',I('Filtro benzina in linea','Filtro trasparente montato sul tubo prima della pompa. Sostituiscilo dopo la rimessa in moto e poi quando l\'elemento è scuro: trattiene la ruggine del serbatoio.','Manuale: Rimessa in moto · Fase 4'),{color:'#f1ecd9',transparent:true,opacity:.45,roughness:.1,metalness:0});
+deco(fb,cylX(.012,.05,16),[0,0,0],{color:'#e0c483',roughness:.8,metalness:0});
+[-.032,.032].forEach(dx=>deco(fb,cylX(.02,.006,20),[dx,0,0],{color:'#f4f2ec',roughness:.5}));
+line('carburante',[[-.91,.50,.24],[-.95,.51,.235],[-.982,.52,.225]],.008,I('Tubo filtro–pompa','Breve tratto in gomma tra filtro e pompa, con fascette.','Manuale: Motore · Carburatore'),HOSE);
+ENG2.push(elb,boc,occ);
+}
 /* ---------- Abitacolo ---------- */
 const SEAT={color:COL.abitacolo,roughness:.7,metalness:0};
 [.27,-.27].forEach(z=>{const iS=I(z>0?'Sedile guida':'Sedile passeggero','Sedile anteriore. Guida a sinistra: il sedile di guida è sul lato del volante.','Manuale: Dati tecnici');
@@ -382,7 +428,7 @@ box('abitacolo',[.30,.065,.9],[-.42,.35,0],iB,SEAT);const rb=box('abitacolo',[.0
 deco(dash,cylX(.05,.02,28),[-.065,.02,.3],{color:'#111',roughness:.3});deco(dash,ringX(.052,.006),[-.072,.02,.3],CHROME);}
 }catch(e){console.error(e);}
 /* ---------- Spaccato motore ---------- */
-const engOuter=[blk,...cyls,cop,conv,coppa,dyn,pdyn,belt,carb,fair,marm,fr];
+const engOuter=[blk,...cyls,cop,conv,coppa,dyn,pdyn,belt,carb,fair,marm,fr].concat(ENG2);
 const spG=new THREE.Group();spG.visible=false;G.motore.add(spG);
 const steel=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.35,metalness:.65},o||{}));
 function sp(parent,geo,pos,info,c,o){const m=new THREE.Mesh(geo,steel(c,o));m.position.set(pos[0],pos[1],pos[2]);m.userData={layer:'motore',info};parent.add(m);if(info)picks.push(m);return m;}
@@ -482,7 +528,12 @@ brBtn.addEventListener('click',()=>window.__setBr(!brOn));
 }catch(e){console.error(e);}
 
 /* ---------- Codici dal catalogo ricambi Fiat Tipo 110 F (2a ed., settembre 1965) ---------- */
-{const K=[
+{const K=[[/^bocchettone olio/i,'4111631 tromba · 4121514 tappo compl. · 4111724 asta livello olio — tav. A3.01'],
+[/^condotto aria carb/i,'4039386 gomito · 4053847 · 4053849 manicotti · 4082647 collare — tav. A2.04'],
+[/^filtro aria/i,'4068933 · 4068934 elemento filtrante · 4121024 coperchio — tav. A2.04'],
+[/^cavo (candela|alta tensione)/i,'19110094 · 19155190 cavo candele e alta tensione · 12056686 cappuccio — tav. F1.01'],
+[/^flangia collettore/i,'vedi tav. A2.55'],[/^(filtro benzina in linea|tubo filtro)/i,'accessorio non a catalogo 1965; tubo 19053080 — tav. A2.02'],
+[/^(occhiello di sollevamento|tubo sfiato)/i,'vedi tav. A1.01 / A3.01'],
 [/^tubo pompa–carburatore/i,'vedi tav. A2.02 (pompa alimentazione e tubazioni)'],
 [/^pistone/i,'902017 · 902018 · 902019 stantuffo con anelli e perno, classi A · B · C; maggiorati 902020 (+0,2) · 902021 (+0,4) · 902022 (+0,6) — tav. A1.05'],
 [/^biella/i,'4112043 biella compl. · bullone 4112045 — tav. A1.05'],
@@ -567,7 +618,9 @@ brBtn.addEventListener('click',()=>window.__setBr(!brOn));
 [/^interruttore luci stop/i,'non trovato nelle tavole C del catalogo 1965; i ricambisti indicano OE 4165210 (anche 31331116)']];
 const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,c] of K){if(re.test(inf.t)){inf.c=c;break;}}});}
 /* foto dei pezzi dalla tavola dell'utente */
-{const P=[[/^scocca/i,'carrozzeria.webp'],[/^tamburo/i,'tamburo.webp'],[/^balestra/i,'balestra.webp'],[/^batteria/i,'batteria.webp'],[/^marmitta/i,'terminale.webp'],[/^cerchio anteriore/i,'coppa_ant.webp'],[/^cerchio posteriore/i,'coppa_post.webp'],[/^fanale posteriore/i,'fanale_post.webp'],[/^faro anteriore/i,'proiettore.webp'],[/^serbatoio benzina/i,'serbatoio_scorta.webp'],
+{const P=[[/^carburatore/i,'vero_carburatore.webp'],[/^bocchettone olio/i,'vero_bocchettone.webp'],[/^bobina/i,'vero_bobina.webp'],[/^cavo (candela|alta tensione)/i,'vero_cavi.webp'],
+[/^(pompa benzina|filtro benzina|tubo filtro|tubo pompa)/i,'vero_pompa.webp'],[/^(collettore|flangia collettore)/i,'vero_collettore.webp'],[/^(filtro aria|condotto aria)/i,'vero_filtro_aria.webp'],
+[/^(coperchio punterie|tubo sfiato|dinamo)/i,'vero_coperchio.webp'],[/^occhiello/i,'vero_occhiello.webp'],[/^(convogliatore|cilindro e testata|basamento motore|spinterogeno)/i,'vero_motore.webp'],[/^scocca/i,'carrozzeria.webp'],[/^tamburo/i,'tamburo.webp'],[/^balestra/i,'balestra.webp'],[/^batteria/i,'batteria.webp'],[/^marmitta/i,'terminale.webp'],[/^cerchio anteriore/i,'coppa_ant.webp'],[/^cerchio posteriore/i,'coppa_post.webp'],[/^fanale posteriore/i,'fanale_post.webp'],[/^faro anteriore/i,'proiettore.webp'],[/^serbatoio benzina/i,'serbatoio_scorta.webp'],
 [/^(scatola sterzo|piantone|tirante sterzo|perno fuso|ammortizzatore anteriore)/i,'telaio_ant.webp'],
 [/^(cambio e differenziale|semiasse|giunto e manicotto|cuffia semiasse|mozzo ruota posteriore|molla posteriore|braccio oscillante|ammortizzatore posteriore)/i,'telaio_post.webp']];
 const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,f] of P){if(re.test(inf.t)){inf.img=f;break;}}});}
@@ -599,11 +652,11 @@ const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(
 const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,t] of T){if(re.test(inf.t)){inf.tav=t;break;}}});}
 /* ---------- Colori reali / colori per impianto ---------- */
 {const REAL=[
-[/^(basamento motore|cilindro e testata|cambio e differenziale|campana frizione|frizione)/i,'#a3a8ad',.55,.45],[/^(coperchio punterie|convogliatore|dinamo|puleggia dinamo|filtro aria|coppa olio)/i,'#1f2327',.35,.45],
-[/^(carburatore)/i,'#b8b2a4',.6,.4],[/^(marmitta|collettore)/i,'#4d4540',.5,.6],[/^(semiasse|giunto|cuffia|supporto elastico|mozzo)/i,'#26292d',.3,.6],
+[/^(basamento motore|cilindro e testata|cambio e differenziale|campana frizione|frizione)/i,'#a3a8ad',.55,.45],[/^(coperchio punterie|convogliatore|dinamo|puleggia dinamo|filtro aria|coppa olio|bocchettone olio|condotto aria|tubo sfiato)/i,'#15181b',.4,.28],
+[/^(carburatore)/i,'#b8b2a4',.6,.4],[/^collettore/i,'#9a8f86',.35,.88],[/^marmitta/i,'#4d4540',.5,.6],[/^(semiasse|giunto|cuffia|supporto elastico|mozzo)/i,'#26292d',.3,.6],
 [/^(tubo rigido|tubo pompa|tubo serbatoio|raccordo)/i,'#b87333',.85,.3],[/^tubo flessibile/i,'#151719',.1,.8],[/^(pompa freni|cilindretto)/i,'#7d8287',.7,.4],[/^tamburo/i,'#3b3f44',.6,.5],[/^serbatoio liquido/i,'#e8e4da',.1,.4],
 [/^(cavo|leva|asta)/i,'#3a3e42',.7,.4],[/^pedale/i,'#2a2e33',.4,.5],
-[/^batteria/i,'#1c1e21',.1,.5],[/^(cablaggio|cavi)/i,'#1a1a1a',.1,.7],[/^cavo batteria/i,'#8a1c1c',.1,.6],[/^(bobina|motorino|regolatore|spinterogeno|commutatore|scatola fusibili|leva di avviamento|comando leva)/i,'#24272b',.5,.45],
+[/^bobina/i,'#9a6a40',.75,.4],[/^batteria/i,'#1c1e21',.1,.5],[/^(cablaggio|cavi)/i,'#1a1a1a',.1,.7],[/^cavo batteria/i,'#8a1c1c',.1,.6],[/^(bobina|motorino|regolatore|spinterogeno|commutatore|scatola fusibili|leva di avviamento|comando leva)/i,'#24272b',.5,.45],
 [/^(serbatoio benzina|bocchettone)/i,'#1f2326',.4,.45],[/^(tubo benzina|tubo pompa–carb)/i,'#151719',.1,.8],[/^pompa benzina/i,'#8c9196',.6,.4],
 [/^(scatola sterzo|piantone|tirante|balestra|ammortizzatore|molla posteriore|braccio|perno fuso)/i,'#25282c',.45,.5],
 [/^(pianale|tunnel|longherone|paratia)/i,'#58697a',.3,.55],[/^(sedile|divanetto)/i,'#8e2a24',0,.6],[/^cruscotto/i,'#58697a',.3,.45]];
@@ -649,7 +702,7 @@ function unselect(){isoOff();selM.forEach(([o,e])=>o.material.emissive.copy(e));
 function select(m){unselect();sel=m;if(m!==shell){const inf=m.userData.info,seen=new Set();picks.filter(p=>p.userData.info===inf).forEach(p=>{let t=p;while(t.parent&&t.parent.userData&&t.parent.userData.info===inf)t=t.parent;t.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.info===inf&&!seen.has(o)){seen.add(o);selM.push([o,o.material.emissive.clone()]);o.material.emissive.set('#ffffff').multiplyScalar(.35);}});});}
 const {t,d,s}=m.userData.info;card.style.setProperty('--c',COL[m.userData.layer]);
 document.getElementById('ck').textContent=NAME[m.userData.layer];
-document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;}else f.hidden=true;}
+document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;f.querySelector('figcaption').textContent=/^vero_/.test(im)?'Foto reale del tuo vano motore':'Foto dalla tua tavola (immagine generata con IA, indicativa)';}else f.hidden=true;}
 document.getElementById('cv').textContent=m.userData.info.v||'';{const b=document.getElementById('ccat'),tv=m.userData.info.tav;b.hidden=!tv;if(tv)b.textContent='Apri nel catalogo: tav. '+tv.join(', ');}
 {const c=m.userData.info.c,el=document.getElementById('cc');el.innerHTML=c?'Codice Fiat: '+c.split(/(\b\d{6,8}\b)/).map((x,i)=>i%2?`<button class="cchip" data-cc="${x}" aria-label="Cerca ${x} nel catalogo">${x}</button>`:x.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))).join(''):'';}card.hidden=false;isoOn();if(typeof markHits==='function')markHits();}
 document.getElementById('close').addEventListener('click',unselect);
