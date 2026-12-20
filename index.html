@@ -152,7 +152,7 @@ label.op input{width:100%;accent-color:var(--acc);height:32px}
 .pr .go3d{width:40px;min-height:32px;border:1px solid var(--acc);border-radius:6px;color:var(--acc);font:700 12px Archivo,system-ui,sans-serif;cursor:pointer;text-align:center}
 .pr.hit{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:6px}.pr.flash{animation:fl 1.6s ease-out}@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 45%,transparent)}100%{background:transparent}}
 #card .cchip{border:0;background:color-mix(in srgb,var(--acc) 16%,transparent);color:inherit;font:700 13px ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:5px;cursor:pointer;margin:1px 0}
-@media(min-width:701px){#stage.catopen #card{right:calc(min(460px,100%) + 12px)}}
+@media(min-width:701px){#stage.catside #card{right:calc(min(460px,100%) + 12px)}}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:9}
 #toast[hidden]{display:none}
 </style>
@@ -665,8 +665,8 @@ const drawer=document.getElementById('catDrawer'),cq=document.getElementById('cq
 let CATD=null,cg=null,tvFilter=null,lastRows=[];
 const linked=code=>picks.filter(m=>m.userData.info&&m.userData.info.tav&&m.userData.info.tav.includes(code));
 cgrp.innerHTML=`<button data-g="" aria-pressed="true">Tutti</button>`+Object.entries(GRP).map(([k,v])=>`<button data-g="${k}" aria-pressed="false">${k} · ${v}</button>`).join('');
-function openCat(tv){drawer.hidden=false;stage.classList.add('catopen');catOpen.setAttribute('aria-expanded','true');tvFilter=tv||null;if(tv){cq.value='';}loadCat().then(renderCat);if(!tv)setTimeout(()=>cq.focus(),50);}
-function closeCat(){drawer.hidden=true;stage.classList.remove('catopen');catOpen.setAttribute('aria-expanded','false');}
+function openCat(tv){drawer.hidden=false;stage.classList.add('catside');catOpen.setAttribute('aria-expanded','true');tvFilter=tv||null;if(tv){cq.value='';}loadCat().then(renderCat);if(!tv)setTimeout(()=>cq.focus(),50);}
+function closeCat(){drawer.hidden=true;stage.classList.remove('catside');catOpen.setAttribute('aria-expanded','false');}
 catOpen.addEventListener('click',()=>drawer.hidden?openCat():closeCat());
 document.getElementById('catClose').addEventListener('click',closeCat);
 document.getElementById('ccat').addEventListener('click',()=>{const tv=sel&&sel.userData.info.tav;if(tv)openCat(tv);});
@@ -698,7 +698,7 @@ let m=ms.find(o=>!inSp(o))||ms[0];const L=m.userData.layer;if(inSp(m)==='sp'&&!s
 if(!state.on[L]){state.on[L]=true;apply();}select(m);const w=new THREE.Vector3();new THREE.Box3().setFromObject(m).getCenter(w);if(m===shell||!isFinite(w.x))w.set(0,.55,0);
 fly([w.x+.9,w.y+.6,w.z+.9],[w.x,w.y,w.z]);if(innerWidth<=700)closeCat();}
 document.getElementById('isoBtn').addEventListener('click',e=>{ISO=!ISO;e.currentTarget.setAttribute('aria-pressed',ISO);ISO?isoOn():isoOff();});
-document.getElementById('cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const code=b.dataset.cc;tvFilter=null;cg=null;cgrp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.g));drawer.hidden=false;stage.classList.add('catopen');catOpen.setAttribute('aria-expanded','true');cq.value=code;loadCat().then(()=>{renderCat();markHits();const row=[...clist.querySelectorAll('[data-code]')].find(x=>x.dataset.code===code);if(row){const pr=row.closest('.pr');pr.classList.add('flash');pr.scrollIntoView({block:'center'});setTimeout(()=>pr.classList.remove('flash'),1700);}});});
+document.getElementById('cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const code=b.dataset.cc;tvFilter=null;cg=null;cgrp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.g));drawer.hidden=false;stage.classList.add('catside');catOpen.setAttribute('aria-expanded','true');cq.value=code;loadCat().then(()=>{renderCat();markHits();const row=[...clist.querySelectorAll('[data-code]')].find(x=>x.dataset.code===code);if(row){const pr=row.closest('.pr');pr.classList.add('flash');pr.scrollIntoView({block:'center'});setTimeout(()=>pr.classList.remove('flash'),1700);}});});
 addEventListener('claude:export',e=>e.detail&&e.detail.setRows&&e.detail.setRows('#catList',lastRows));
 /* ---------- Vista esplosa ---------- */
 const EXO={scocca:[0,1.05,0,0],abitacolo:[0,.5,0,.12],telaio:[0,-.18,0,0],motore:[-.8,.12,0,.12],freni:[0,0,0,.42],ruote:[0,0,0,.62],sterzo:[.42,0,0,.22],elettrico:[0,.28,0,.18],carburante:[.38,.2,0,.1]};
