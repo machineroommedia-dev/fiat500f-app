@@ -82,6 +82,7 @@ label.op input{width:100%;accent-color:var(--acc);height:32px}
 <div class="layers" id="layers"></div>
 <h2>Vista</h2>
 <div class="views" id="views"></div>
+<div class="views two"><button id="palBtn" aria-pressed="false">Colori per impianto</button><button id="isoBtn" aria-pressed="true">Isola il pezzo</button></div>
 <h2>Motore</h2>
 <div class="views two" id="eng"><button id="spBtn" aria-pressed="false">Spaccato motore</button><button id="brBtn" aria-pressed="false">Spaccato freni</button><button id="runBtn" aria-pressed="false" disabled>Avvia motore</button></div>
 <p class="phase">Codici dal catalogo ricambi Fiat Tipo 110 F (2ª edizione, settembre 1965), con la tavola di riferimento. (01) e (02) sono le due versioni del catalogo: dove la scheda indica il numero per ricambi o di motore da cui cambia il pezzo, confrontalo con la targhetta della tua auto prima di ordinare.</p>
@@ -144,10 +145,13 @@ label.op input{width:100%;accent-color:var(--acc);height:32px}
 .tv .t{font-weight:700;font-size:14px}
 .tv .k{font-size:12px;color:var(--quiet)}
 .tv .show{margin:0 0 8px;min-height:36px;padding:0 12px;border:1px solid var(--acc);color:var(--acc);border-radius:8px;background:none;font-weight:700;font-size:13px}
-.pr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px;align-items:baseline}
+.pr{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px;align-items:baseline}
 .pr button{border:0;background:none;padding:0;text-align:left;font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);cursor:copy;font-variant-numeric:tabular-nums}
 .pr small{display:block;font-size:12px;color:var(--quiet)}
 .pr mark{background:color-mix(in srgb,var(--acc) 25%,transparent);color:inherit}
+.pr .go3d{width:40px;min-height:32px;border:1px solid var(--acc);border-radius:6px;color:var(--acc);font:700 12px Archivo,system-ui,sans-serif;cursor:pointer;text-align:center}
+.pr.hit{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:6px}.pr.flash{animation:fl 1.6s ease-out}@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 45%,transparent)}100%{background:transparent}}
+#card .cchip{border:0;background:color-mix(in srgb,var(--acc) 16%,transparent);color:inherit;font:700 13px ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:5px;cursor:pointer;margin:1px 0}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:9}
 #toast[hidden]{display:none}
 </style>
@@ -189,15 +193,15 @@ if(!window.THREE||!THREE.OrbitControls){document.getElementById('load').textCont
 else{
 document.getElementById('load').remove();
 const R=new THREE.WebGLRenderer({canvas:C,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(38,1,0.05,60);
 const ctl=new THREE.OrbitControls(cam,C);
 ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=1.1;ctl.maxDistance=9;ctl.target.set(0,.55,0);
 cam.position.set(3.3,2.1,3.5);
 if(THREE.RoomEnvironment)try{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;}catch(e){}
-S.add(new THREE.HemisphereLight(0xffffff,0x40505c,.55));
-const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(2.5,5,2);dl.castShadow=true;dl.shadow.mapSize.set(matchMedia('(max-width:700px)').matches?1024:2048,matchMedia('(max-width:700px)').matches?1024:2048);{const c=dl.shadow.camera;c.left=-2.2;c.right=2.2;c.top=2.2;c.bottom=-2.2;c.near=1;c.far=12;}dl.shadow.bias=-.0004;dl.shadow.normalBias=.015;S.add(dl);
+S.add(new THREE.HemisphereLight(0xffffff,0x3a4550,.45));
+const dl=new THREE.DirectionalLight(0xfff4e6,1.6);dl.position.set(2.5,5,2);dl.castShadow=true;dl.shadow.mapSize.set(matchMedia('(max-width:700px)').matches?1024:2048,matchMedia('(max-width:700px)').matches?1024:2048);{const c=dl.shadow.camera;c.left=-2.2;c.right=2.2;c.top=2.2;c.bottom=-2.2;c.near=1;c.far=12;}dl.shadow.bias=-.0004;dl.shadow.normalBias=.015;S.add(dl);
 {const gp=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.ShadowMaterial({opacity:.22}));gp.rotation.x=-Math.PI/2;gp.position.y=.002;gp.receiveShadow=true;S.add(gp);}
 const dl2=new THREE.DirectionalLight(0xffffff,.3);dl2.position.set(-3,-2,-2);S.add(dl2);
 const grid=new THREE.GridHelper(6,24,0x6a7a88,0x6a7a88);grid.material.transparent=true;grid.material.opacity=.25;S.add(grid);
@@ -207,7 +211,7 @@ const root=new THREE.Group();root.scale.z=-1;S.add(root);
 const G={};LAYERS.forEach(([k])=>{G[k]=new THREE.Group();root.add(G[k]);});
 const picks=[];
 const V=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
-function mat(layer,o){return new THREE.MeshStandardMaterial(Object.assign({color:COL[layer],roughness:.55,metalness:.15},o||{}));}
+function mat(layer,o){const m=new THREE.MeshStandardMaterial(Object.assign({color:COL[layer],roughness:.55,metalness:.15},o||{}));m.userData.lc=!(o&&o.color)||o.color===COL[layer];return m;}
 function add(layer,geo,pos,info,o){const m=new THREE.Mesh(geo,mat(layer,o));m.position.set(pos[0],pos[1],pos[2]);m.userData={layer,info};G[layer].add(m);picks.push(m);return m;}
 function rgeo(w,h,d){const b=Math.min(w,h,d)*.2,iw=w-2*b,ih=h-2*b,rr=Math.min(b*.6,iw/2,ih/2),x=-iw/2,y=-ih/2,sh=new THREE.Shape();sh.moveTo(x+rr,y);sh.lineTo(x+iw-rr,y);sh.quadraticCurveTo(x+iw,y,x+iw,y+rr);sh.lineTo(x+iw,y+ih-rr);sh.quadraticCurveTo(x+iw,y+ih,x+iw-rr,y+ih);sh.lineTo(x+rr,y+ih);sh.quadraticCurveTo(x,y+ih,x,y+ih-rr);sh.lineTo(x,y+rr);sh.quadraticCurveTo(x,y,x+rr,y);const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.translate(0,0,-(d-2*b)/2);g.computeVertexNormals();return g;}
 function box(layer,s,p,info,o){const g=Math.min(s[0],s[1],s[2])>=.03&&layer!=='telaio'?rgeo(s[0],s[1],s[2]):new THREE.BoxGeometry(s[0],s[1],s[2]);return add(layer,g,p,info,o);}
@@ -350,25 +354,30 @@ try{
 cyls.forEach(c=>{c.geometry=new THREE.CylinderGeometry(.05,.05,.22,24);for(let k=0;k<10;k++)deco(c,new THREE.CylinderGeometry(.082,.082,.0065,32),[0,-.1+k*.021,0]);deco(c,new THREE.CylinderGeometry(.072,.082,.03,32),[0,.115,0],{color:'#c9782a'});});
 [[-.12,-.18],[.12,-.18],[-.12,.18],[.12,.18],[0,-.2],[0,.2]].forEach(([dx,dz])=>deco(cop,new THREE.CylinderGeometry(.008,.008,.012,10),[dx,.034,dz],CHROME));
 [-.1,0,.1].forEach(dz=>deco(cop,new THREE.BoxGeometry(.28,.008,.012),[0,.033,dz],{color:'#c9782a'}));
-[-.1,-.05,0,.05,.1].forEach(dx=>deco(blk,new THREE.BoxGeometry(.008,.22,.43),[dx,-.01,0],{color:'#c77a2a'}));
+deco(blk,new THREE.BoxGeometry(.305,.012,.435),[0,.06,0],{color:'#8d9298',metalness:.6,roughness:.4});[[-.12,-.2],[.12,-.2],[-.12,.2],[.12,.2]].forEach(([dx,dz])=>deco(blk,new THREE.CylinderGeometry(.009,.009,.012,10),[dx,.14,dz],{color:'#d8dde2',metalness:.9,roughness:.2}));
 [-.08,-.04,0,.04,.08].forEach(dz=>deco(coppa,new THREE.BoxGeometry(.22,.018,.008),[0,-.03,dz],{color:'#c77a2a'}));
 deco(conv,new THREE.TorusGeometry(.085,.008,8,48),[0,0,-.075],{color:'#c77a2a'});for(let k=0;k<8;k++)deco(conv,new THREE.BoxGeometry(.16,.006,.006),[0,0,-.074],{color:'#9a5a1e'},[0,0,k*Math.PI/8]);
 [-.08,.08].forEach(dx=>deco(dyn,ringX(.057,.005),[dx,0,0],CHROME));deco(dyn,cylX(.04,.02),[.13,0,0],DARK);[-.02,.02].forEach(dz=>deco(dyn,new THREE.CylinderGeometry(.005,.005,.02,8),[.04,.06,dz],CHROME));
 deco(carb,new THREE.CylinderGeometry(.026,.026,.05,20),[0,-.045,-.05],{color:'#c9ccd0',metalness:.7,roughness:.3});deco(carb,cylZ(.006,.12,8),[0,.02,0],CHROME);
 fair.geometry=new THREE.CylinderGeometry(.115,.1,.05,36);deco(fair,new THREE.BoxGeometry(.05,.012,.012),[0,.035,0],CHROME);deco(fair,new THREE.TorusGeometry(.112,.005,6,48),[0,.02,0],{color:'#9a5a1e'},[Math.PI/2,0,0]);
 deco(marm,cylX(.02,.14,16),[-.09,-.03,.22],{color:'#6a5e52',metalness:.6,roughness:.4});[-.2,0,.2].forEach(dz=>deco(marm,new THREE.BoxGeometry(.125,.135,.008),[0,0,dz],{color:'#5e5246'}));
-[-.1,-.05,0,.05,.1].forEach(dx=>deco(gbx,new THREE.BoxGeometry(.008,.23,.31),[dx,0,0],{color:'#c77a2a'}));
+deco(gbx,new THREE.BoxGeometry(.012,.225,.305),[.06,0,0],{color:'#8d9298',metalness:.6,roughness:.4});[[-.11,-.13],[.11,-.13],[-.11,.13],[.11,.13]].forEach(([dx,dz])=>deco(gbx,new THREE.CylinderGeometry(.008,.008,.012,10),[dx,.116,dz],{color:'#d8dde2',metalness:.9,roughness:.2}));
 [[-.05,.09,.04,'#c22'],[.05,.09,.04,'#222']].forEach(([dx,dy,dz,c])=>deco(bat,new THREE.CylinderGeometry(.012,.012,.02,14),[dx,dy,dz],{color:c,metalness:.3}));for(let k=0;k<6;k++)deco(bat,new THREE.CylinderGeometry(.009,.009,.01,10),[-.06+k*.024,.088,-.03],DARK);
 deco(tank,new THREE.BoxGeometry(.33,.01,.56),[0,0,0],{color:'#2a8a58'});
+/* paraurti e collettori di scarico */
+{const pb=(x,nm,tv)=>{const sg=x>0?1:-1;const pts=[[x-sg*.06,.34,-.56],[x,.33,-.46],[x+sg*.015,.33,0],[x,.33,.46],[x-sg*.06,.34,.56]].map(a=>new THREE.Vector3(...a));const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.022,10,false);g.scale(1,1.6,1);
+const m=add('telaio',g,[0,0,0],I(nm,'Lama paraurti cromata con fissaggi alla scocca. Controlla ruggine sotto la cromatura e lo stato delle staffe.','Manuale: Carrozzeria',tv),{color:'#e2e6ea',metalness:.95,roughness:.16});return m;};
+pb(1.53,'Paraurti anteriore','vedi tav. L3.06');pb(-1.53,'Paraurti posteriore','vedi tav. L3.07');
+[.1,-.1].forEach((z0,i)=>{const x0=i?-1.25:-1.11;curve('motore',[[x0,.62,z0*.2-.08],[x0-.04,.5,-.2],[-1.28,.36,-.24],[-1.36,.32,-.2]],.014,I('Collettore di scarico cilindro '+(i+1),'Porta i gas dalla testata alla marmitta. Guarnizioni bruciate causano scoppi in rilascio e odore di gas in abitacolo.','Manuale: Diagnosi dei guasti','vedi tav. A2.55'),{color:'#5a504a',metalness:.6,roughness:.5});});}
 /* ---------- Abitacolo ---------- */
-const SEAT={color:COL.abitacolo,roughness:.8,metalness:0};
+const SEAT={color:COL.abitacolo,roughness:.7,metalness:0};
 [.27,-.27].forEach(z=>{const iS=I(z>0?'Sedile guida':'Sedile passeggero','Sedile anteriore. Guida a sinistra: il sedile di guida è sul lato del volante.','Manuale: Dati tecnici');
-const cu=box('abitacolo',[.42,.08,.40],[.13,.37,z],iS,SEAT);const bk=box('abitacolo',[.08,.44,.40],[-.1,.59,z],iS,SEAT);bk.rotation.z=.22;
+const cu=box('abitacolo',[.36,.065,.34],[.12,.38,z],iS,SEAT);const bk=box('abitacolo',[.06,.36,.34],[-.08,.57,z],iS,SEAT);bk.rotation.z=.2;[-.15,.15].forEach(dz=>{deco(cu,cylX(.007,.36,8),[0,-.04,dz],{color:'#2a2e33',metalness:.7,roughness:.35});deco(bk,new THREE.CylinderGeometry(.007,.007,.36,8),[-.03,0,dz],{color:'#2a2e33',metalness:.7,roughness:.35});});
 for(let k=0;k<4;k++)deco(cu,new THREE.BoxGeometry(.006,.082,.38),[-.15+k*.1,0,0],{color:'#7f5236',roughness:.8});
 deco(cu,new THREE.BoxGeometry(.3,.03,.3),[0,-.06,0],DARK);});
 {const iB=I('Divanetto posteriore','Sedile posteriore. Sotto il pianale qui davanti passano tubo rigido dei freni, tubo benzina e cavi del freno a mano.','Manuale: Freni · Alimentazione');
-box('abitacolo',[.38,.08,.98],[-.43,.35,0],iB,SEAT);const rb=box('abitacolo',[.08,.34,.98],[-.6,.53,0],iB,SEAT);rb.rotation.z=.28;}
-{const dash=box('abitacolo',[.12,.09,1.06],[.57,.76,0],I('Cruscotto','Qui si trovano tachimetro, spie (carica, pressione olio, luci, riserva) e commutatore a chiave.','Manuale: Accensione e impianto elettrico'),{color:'#3a3f45',roughness:.6});
+box('abitacolo',[.30,.065,.9],[-.42,.35,0],iB,SEAT);const rb=box('abitacolo',[.06,.3,.9],[-.58,.52,0],iB,SEAT);rb.rotation.z=.28;}
+{const dash=box('abitacolo',[.1,.06,1.04],[.57,.77,0],I('Cruscotto','Qui si trovano tachimetro, spie (carica, pressione olio, luci, riserva) e commutatore a chiave.','Manuale: Accensione e impianto elettrico'),{color:'#3a3f45',roughness:.6});
 deco(dash,cylX(.05,.02,28),[-.065,.02,.3],{color:'#111',roughness:.3});deco(dash,ringX(.052,.006),[-.072,.02,.3],CHROME);}
 }catch(e){console.error(e);}
 /* ---------- Spaccato motore ---------- */
@@ -417,7 +426,7 @@ const ph=i=>PH[Math.floor(((cyc+i*360)%720)/180)];
 if(spOn)phEl.textContent=`Cilindro 1: ${ph(0)} · Cilindro 2: ${ph(1)}`;}
 pose();
 const spBtn=document.getElementById('spBtn'),runBtn=document.getElementById('runBtn');
-function setSp(on,move){spOn=on;spG.visible=on;spBtn.setAttribute('aria-pressed',on);runBtn.disabled=!on;
+function setSp(on,move){if(typeof unselect==='function'&&sel)unselect();spOn=on;spG.visible=on;spBtn.setAttribute('aria-pressed',on);runBtn.disabled=!on;
 engOuter.forEach(m=>{m.userData.ghost=on;m.traverse(o=>{if(o.isMesh){o.material.transparent=on;o.material.opacity=on?.12:1;o.material.depthWrite=!on;o.castShadow=!on;o.material.needsUpdate=true;}});});
 if(!on){if(prevOn0){Object.assign(state.on,prevOn0);prevOn0=null;apply();}running=false;runBtn.setAttribute('aria-pressed',false);runBtn.textContent='Avvia motore';phEl.textContent='Attiva lo spaccato per vedere pistoni, bielle, albero motore e valvole.';}
 else{if(!prevOn0)prevOn0={...state.on};LAYERS.forEach(([k])=>state.on[k]=k==='motore');apply();pose();if(move)fly([-1.9,1.0,.8],[-1.17,.56,0]);}}
@@ -465,7 +474,7 @@ if(rear)addB(g,new THREE.BoxGeometry(.012,.14,.008),[.03,.01,sg*.012],fb('Leva f
 addB(G.freni,cylX(.012,.03,14),[.755,.33,.2],fb('Interruttore luci stop','Interruttore idraulico avvitato sulla pompa freni: con la pressione del liquido accende le luci stop.','OE 4165210 (anche 31331116)'),'#e6bd2e');
 /* pulsante */
 const brBtn=document.getElementById('brBtn');let brOn=false;
-window.__setBr=(on)=>{brOn=on;brG.visible=on;brBtn.setAttribute('aria-pressed',on);
+window.__setBr=(on)=>{if(typeof unselect==='function'&&sel)unselect();brOn=on;brG.visible=on;brBtn.setAttribute('aria-pressed',on);
 brakeOuter.forEach(m=>{m.userData.ghost=on;m.traverse(o=>{if(o.isMesh){o.material.transparent=on;o.material.opacity=on?.1:1;o.material.depthWrite=!on;o.castShadow=!on;o.material.needsUpdate=true;}});});
 if(on){LAYERS.forEach(([k])=>{if(k==='freni'||k==='ruote')state.on[k]=true;});apply();fly([1.9,.75,1.5],[.9,.3,0]);}};
 brBtn.addEventListener('click',()=>window.__setBr(!brOn));
@@ -473,6 +482,44 @@ brBtn.addEventListener('click',()=>window.__setBr(!brOn));
 
 /* ---------- Codici dal catalogo ricambi Fiat Tipo 110 F (2a ed., settembre 1965) ---------- */
 {const K=[
+[/^tubo pompa–carburatore/i,'vedi tav. A2.02 (pompa alimentazione e tubazioni)'],
+[/^pistone/i,'902017 · 902018 · 902019 stantuffo con anelli e perno, classi A · B · C; maggiorati 902020 (+0,2) · 902021 (+0,4) · 902022 (+0,6) — tav. A1.05'],
+[/^biella/i,'4112043 biella compl. · bullone 4112045 — tav. A1.05'],
+[/^albero motore/i,'4092687 albero compl. — tav. A1.03'],
+[/^perno di biella/i,'parte dell\u2019albero motore 4092687 — tav. A1.03'],
+[/^valvola di aspirazione/i,'4062108 valvola aspirazione · guida valvola 987064 — tav. A1.07'],
+[/^valvola di scarico/i,'4117900 valvola scarico · guida valvola 987064 — tav. A1.07'],
+[/^asta punteria/i,'4064490 asta · punteria 4064669 (maggiorate 4064870 +0,05 · 4064871 +0,10) — tav. A1.07'],
+[/^bilanciere/i,'4064492 bilanciere — tav. A1.07'],
+[/^coppa olio/i,'4111441 coppa — tav. A1.02'],
+[/^convogliatore/i,'989190 lato puleggia · 4117857 lato volano · 4111630 convogliatore coppa — tav. A4.07'],
+[/^marmitta/i,'989217 silenziatore — tav. A2.55'],
+[/^serbatoio benzina/i,'4130315 serbatoio compl. — tav. A2.01'],
+[/^bocchettone/i,'4130791 tappo compl. — tav. A2.01'],
+[/^tubo benzina/i,'4117878 tubo post. · 4121142 tubo intermedio · 19053080 tubo 5 × 9 × 2600 — tav. A2.01'],
+[/^carburatore/i,'4092307 carburatore Weber compl. — tav. A2.04 / A2.06'],
+[/^pompa benzina/i,'4117981 (Savara) · 4117982 (B.C.D.) · 4126969 (Weber): tre versioni — tav. A2.03'],
+[/^volante/i,'4071108 volante — tav. D2.01'],
+[/^piantone/i,'4088697 · 4107366 albero sterzo — tav. D2.01'],
+[/^scatola sterzo/i,'4110099 · 4110543 scatola compl. (gruppi 4110404 · 4110971) — tav. D2.02'],
+[/^tirante sterzo/i,'4101815 tirante compl. · 4100867 tirante — tav. D2.10'],
+[/^balestra/i,'4105412 balestra compl. — tav. D3.01'],
+[/^ammortizzatore anteriore/i,'4048307 ammortizzatore compl. (RIV) — tav. D3.01 / D3.10'],
+[/^ammortizzatore posteriore/i,'4044425 ammortizzatore compl. — tav. D3.05 / D3.10/1'],
+[/^molla posteriore/i,'4115602 molla — tav. D3.05'],
+[/^braccio oscillante/i,'4120337 braccio d compl. · 4120338 braccio s compl. — tav. D3.05'],
+[/^perno fuso/i,'985783 perno · fuso a snodo 4101803 d · 4101804 s — tav. D3.14'],
+[/^cerchio/i,'4122890 ruota · coppa ruota 4024500 · coppa mozzo 986377 — tav. D3.16'],
+[/^ruota/i,'4122890 ruota — tav. D3.16'],
+[/^candela/i,'4012866 candela · cavi alta tensione 19110094 · 19155190 — tav. F1.01'],
+[/^batteria/i,'4061963 batteria 32 Ah · cavo massa batteria 4124934 — tav. F3.01'],
+[/^cavo batteria/i,'4115769 cavo batteria–motorino · cavo massa motore 4019692 — tav. F3.01'],
+[/^regolatore/i,'4056844 gruppo di regolazione — tav. F6.06'],
+[/^faro anteriore/i,'proiettore 4132447 · 4132452 · 4132455 · 4132458 (SIEM) · 4132448 · 4132453 · 4132456 · 4132459 (Carello) · 4132449 (Elma) — tav. F6.29'],
+[/^fanale posteriore/i,'4129288 · 4129299 (Stars) · 4133299 (Altissimo) — tav. F6.34'],
+[/^longherone/i,'4122311 longherone s · 4122312 longherone d — tav. L1.03'],
+[/^pianale/i,'4123597 · 4124377 pavimento — tav. L1.03'],
+[/^cruscotto/i,'4115789 · 4126517 plancia — tav. L1.02'],
 [/^leva freno a mano (anteriore|posteriore)/i,'4116867 leva d · 4116868 leva s — tav. C1.35'],
 [/^leva freno a mano$/i,'4104937 leva compl. — tav. C1.35'],
 [/^cavo freno a mano/i,'4104963 fune · carrucola 4054844 — tav. C1.35'],
@@ -549,6 +596,26 @@ const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(
 [/^(commutatore|scatola fusibili|cablaggio|cavi quadro|cavi fusibili)/i,['F4.01','F5.01','F5.03']],
 [/^scocca/i,['L1.04','L1.05']],[/^(pianale|tunnel|longherone)/i,['L1.03']],[/^paratia/i,['L1.04']],[/^cruscotto/i,['L1.02']],[/^sedile/i,['M1.01']],[/^divanetto/i,['M1.02']]];
 const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,t] of T){if(re.test(inf.t)){inf.tav=t;break;}}});}
+/* ---------- Colori reali / colori per impianto ---------- */
+{const REAL=[
+[/^(basamento motore|cilindro e testata|cambio e differenziale|campana frizione|frizione)/i,'#a3a8ad',.55,.45],[/^(coperchio punterie|convogliatore|dinamo|puleggia dinamo|filtro aria|coppa olio)/i,'#1f2327',.35,.45],
+[/^(carburatore)/i,'#b8b2a4',.6,.4],[/^(marmitta|collettore)/i,'#4d4540',.5,.6],[/^(semiasse|giunto|cuffia|supporto elastico|mozzo)/i,'#26292d',.3,.6],
+[/^(tubo rigido|tubo pompa|tubo serbatoio|raccordo)/i,'#b87333',.85,.3],[/^tubo flessibile/i,'#151719',.1,.8],[/^(pompa freni|cilindretto)/i,'#7d8287',.7,.4],[/^tamburo/i,'#3b3f44',.6,.5],[/^serbatoio liquido/i,'#e8e4da',.1,.4],
+[/^(cavo|leva|asta)/i,'#3a3e42',.7,.4],[/^pedale/i,'#2a2e33',.4,.5],
+[/^batteria/i,'#1c1e21',.1,.5],[/^(cablaggio|cavi)/i,'#1a1a1a',.1,.7],[/^cavo batteria/i,'#8a1c1c',.1,.6],[/^(bobina|motorino|regolatore|spinterogeno|commutatore|scatola fusibili|leva di avviamento|comando leva)/i,'#24272b',.5,.45],
+[/^(serbatoio benzina|bocchettone)/i,'#1f2326',.4,.45],[/^(tubo benzina|tubo pompa–carb)/i,'#151719',.1,.8],[/^pompa benzina/i,'#8c9196',.6,.4],
+[/^(scatola sterzo|piantone|tirante|balestra|ammortizzatore|molla posteriore|braccio|perno fuso)/i,'#25282c',.45,.5],
+[/^(pianale|tunnel|longherone|paratia)/i,'#58697a',.3,.55],[/^(sedile|divanetto)/i,'#8e2a24',0,.6],[/^cruscotto/i,'#58697a',.3,.45]];
+root.updateMatrixWorld(true);
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const all=[];root.traverse(o=>{const m=o.material;if(!m||m.userData.__c)return;m.userData.__c=1;
+if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.envMapIntensity!==undefined)m.envMapIntensity=.9;
+m.userData.imp=[m.color?m.color.clone():null,m.metalness,m.roughness];
+if(o.isMesh&&m.userData.lc){const t=(o.userData.info&&o.userData.info.t)||'';const f=REAL.find(x=>x[0].test(t));if(f)m.userData.real=[lin(f[1]),f[2],f[3]];}
+all.push(m);});
+shellMat.userData.real=[lin('#5d7186'),.2,.35];
+window.__setPal=real=>{all.forEach(m=>{const d=real&&m.userData.real?m.userData.real:m.userData.imp;if(d[0])m.color.copy(d[0]);if(m.metalness!==undefined){m.metalness=d[1];m.roughness=d[2];}});
+const pb=document.getElementById('palBtn');if(pb){pb.setAttribute('aria-pressed',!real);}state.real=real;};}
 root.traverse(o=>{if(o.isMesh&&o!==shell&&!(o.material&&o.material.transparent)){o.castShadow=true;o.receiveShadow=true;}});
 /* ---------- UI ---------- */
 const state={on:Object.fromEntries(LAYERS.map(l=>[l[0],true])),op:18};
@@ -574,15 +641,22 @@ vw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 fly(VIEWS[+b.dataset.i][1],[0,.55,0]);});
 
 let selM=[];
-function unselect(){selM.forEach(([o,e])=>o.material.emissive.copy(e));selM=[];sel=null;card.hidden=true;}
+let ISO=true,isoSaved=[];
+function isoOff(){isoSaved.forEach(([m,t,o,d])=>{m.transparent=t;m.opacity=o;m.depthWrite=d;m.needsUpdate=true;});isoSaved=[];}
+function isoOn(){isoOff();if(!ISO||!sel||sel===shell)return;const keep=new Set(selM.map(x=>x[0]));root.traverse(o=>{if(!o.isMesh||keep.has(o)||o===shell||!o.material||o.material.userData.__iso)return;const m=o.material;if(m.userData.__iso)return;isoSaved.push([m,m.transparent,m.opacity,m.depthWrite]);m.transparent=true;m.opacity=Math.min(m.opacity,.13);m.depthWrite=false;m.needsUpdate=true;});}
+function unselect(){isoOff();selM.forEach(([o,e])=>o.material.emissive.copy(e));selM=[];sel=null;card.hidden=true;if(typeof markHits==='function')markHits();}
 function select(m){unselect();sel=m;if(m!==shell){let t=m;while(t.parent&&t.parent.userData===m.userData)t=t.parent;t.traverse(o=>{if(o.isMesh&&o.userData===m.userData){selM.push([o,o.material.emissive.clone()]);o.material.emissive.set('#ffffff').multiplyScalar(.35);}});}
 const {t,d,s}=m.userData.info;card.style.setProperty('--c',COL[m.userData.layer]);
 document.getElementById('ck').textContent=NAME[m.userData.layer];
 document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;}else f.hidden=true;}
 document.getElementById('cv').textContent=m.userData.info.v||'';{const b=document.getElementById('ccat'),tv=m.userData.info.tav;b.hidden=!tv;if(tv)b.textContent='Apri nel catalogo: tav. '+tv.join(', ');}
-document.getElementById('cc').textContent=m.userData.info.c?'Codice Fiat: '+m.userData.info.c:'';card.hidden=false;}
+{const c=m.userData.info.c,el=document.getElementById('cc');el.innerHTML=c?'Codice Fiat: '+c.split(/(\b\d{6,8}\b)/).map((x,i)=>i%2?`<button class="cchip" data-cc="${x}" aria-label="Cerca ${x} nel catalogo">${x}</button>`:x.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))).join(''):'';}card.hidden=false;isoOn();if(typeof markHits==='function')markHits();}
 document.getElementById('close').addEventListener('click',unselect);
 
+/* ---------- Indice codice → pezzi ---------- */
+const CODEIX={};let HIT=new Set();
+picks.concat([shell]).forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||!inf.c)return;(inf.c.match(/\b\d{6,8}\b/g)||[]).forEach(c=>{(CODEIX[c]=CODEIX[c]||[]).push(m);});});
+function markHits(){HIT=new Set(sel&&sel.userData.info&&sel.userData.info.c?(sel.userData.info.c.match(/\b\d{6,8}\b/g)||[]):[]);document.querySelectorAll('#catList .pr').forEach(r=>{const b=r.querySelector('[data-code]');r.classList.toggle('hit',!!b&&HIT.has(b.dataset.code));});}
 /* ---------- Catalogo ricambi ---------- */
 const GRP={A:'Motore',B:'Trasmissione',C:'Freni',D:'Sterzo e sospensioni',E:'Accessori',F:'Elettrico',L:'Carrozzeria',M:'Interni',Z:'Dotazioni'};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -607,7 +681,7 @@ nTab++;nRows+=rows.length;rows.forEach(p=>lastRows.push({Tavola:t.code,'Gruppo t
 if(nRows>600&&q)continue;
 const open=q||tvFilter?' open':'';const has=linked(t.code).length;
 html+=`<details class="tv"${open}><summary><span class="c">${esc(t.code)}</span><span class="t">${hl(t.title,q)}</span><span class="k">${rows.length} pezzi</span></summary>`+(has?`<button class="show" data-tv="${esc(t.code)}">Mostra nel 3D</button>`:'')+
-rows.map(p=>`<div class="pr"><button data-code="${esc(p[0])}" aria-label="Copia codice ${esc(p[0])}">${hl(p[0],q)}</button><span>${hl(p[1]||'(descrizione non leggibile)',q)}${p[2]?`<small>${esc(p[2])}</small>`:''}</span></div>`).join('')+`</details>`;}
+rows.map(p=>`<div class="pr${HIT.has(p[0])?' hit':''}"><button data-code="${esc(p[0])}" aria-label="Copia codice ${esc(p[0])}">${hl(p[0],q)}</button><span>${hl(p[1]||'(descrizione non leggibile)',q)}${p[2]?`<small>${esc(p[2])}</small>`:''}</span>${CODEIX[p[0]]?`<button class="go3d" data-go="${esc(p[0])}" aria-label="Mostra ${esc(p[0])} nel 3D">3D</button>`:'<i></i>'}</div>`).join('')+`</details>`;}
 cnt.textContent=(tvFilter?`Tavole ${tvFilter.join(', ')} · `:'')+`${nRows} ${nRows===1?'codice':'codici'} in ${nTab} ${nTab===1?'tavola':'tavole'}`+(tvFilter?' · tocca Tutti per l\u2019intero catalogo':'');
 clist.innerHTML=html||'<p style="color:var(--quiet)">Nessun pezzo trovato. Prova con un altro nome o con le prime cifre del codice.</p>';}
 cq.addEventListener('input',()=>{tvFilter=null;renderCat();});
@@ -616,9 +690,14 @@ function say(t){toast.textContent=t;toast.hidden=false;clearTimeout(say.t);say.t
 clist.addEventListener('click',async e=>{const c=e.target.closest('[data-code]');if(c){try{await navigator.clipboard.writeText(c.dataset.code);say('Codice '+c.dataset.code+' copiato');}catch(_){say('Codice '+c.dataset.code+' (copia non consentita qui)');}return;}
 const s=e.target.closest('[data-tv]');if(s){const ms=linked(s.dataset.tv);const L=ms[0]&&ms[0].userData.layer;if(!ms.length)return;
 const inSp=o=>{for(let p=o;p;p=p.parent){if(p===spG)return 'sp';if(p===window.__brG)return 'br';}return null;};
-let m=ms.find(o=>!inSp(o))||ms[0];if(inSp(m)==='sp'&&!spOn)setSp(true,false);if(inSp(m)==='br'&&window.__setBr)window.__setBr(true);
+reveal(ms);}
+const g=e.target.closest('[data-go]');if(g){const ms=CODEIX[g.dataset.go];if(ms)reveal(ms);}});
+function reveal(ms){const inSp=o=>{for(let p=o;p;p=p.parent){if(p===spG)return 'sp';if(p===window.__brG)return 'br';}return null;};
+let m=ms.find(o=>!inSp(o))||ms[0];const L=m.userData.layer;if(inSp(m)==='sp'&&!spOn)setSp(true,false);if(inSp(m)==='br'&&window.__setBr&&!(window.__brG&&window.__brG.visible))window.__setBr(true);
 if(!state.on[L]){state.on[L]=true;apply();}select(m);const w=new THREE.Vector3();new THREE.Box3().setFromObject(m).getCenter(w);if(m===shell||!isFinite(w.x))w.set(0,.55,0);
-fly([w.x+1.1,w.y+.7,w.z+1.1],[w.x,w.y,w.z]);if(innerWidth<=700)closeCat();}});
+fly([w.x+.9,w.y+.6,w.z+.9],[w.x,w.y,w.z]);if(innerWidth<=700)closeCat();}
+document.getElementById('isoBtn').addEventListener('click',e=>{ISO=!ISO;e.currentTarget.setAttribute('aria-pressed',ISO);ISO?isoOn():isoOff();});
+document.getElementById('cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const code=b.dataset.cc;tvFilter=null;cg=null;cgrp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.g));drawer.hidden=false;catOpen.setAttribute('aria-expanded','true');cq.value=code;loadCat().then(()=>{renderCat();markHits();const row=[...clist.querySelectorAll('[data-code]')].find(x=>x.dataset.code===code);if(row){const pr=row.closest('.pr');pr.classList.add('flash');pr.scrollIntoView({block:'center'});setTimeout(()=>pr.classList.remove('flash'),1700);}});});
 addEventListener('claude:export',e=>e.detail&&e.detail.setRows&&e.detail.setRows('#catList',lastRows));
 /* ---------- Vista esplosa ---------- */
 const EXO={scocca:[0,1.05,0,0],abitacolo:[0,.5,0,.12],telaio:[0,-.18,0,0],motore:[-.8,.12,0,.12],freni:[0,0,0,.42],ruote:[0,0,0,.62],sterzo:[.42,0,0,.22],elettrico:[0,.28,0,.18],carburante:[.38,.2,0,.1]};
@@ -650,12 +729,14 @@ function loop(now){requestAnimationFrame(loop);
 if(anim){let k=Math.min(1,(now-anim.t0)/700);k=k*k*(3-2*k);cam.position.lerpVectors(anim.from,anim.to,k);ctl.target.lerpVectors(anim.tf,anim.tt,k);if(k>=1)anim=null;}
 if(exAnim){const k=Math.min(1,(now-exAnim.t0)/900);setEx(exAnim.from+(exAnim.to-exAnim.from)*k);if(k>=1)exAnim=null;}
 if(running&&spOn){th+=Math.min(.05,(now-(loop.t||now))/1000)*Math.PI*2*.45;pose();}loop.t=now;
+if(selM.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const k=.22+.18*Math.sin(now/230);selM.forEach(([o])=>o.material.emissive.setRGB(k,k*.45,0));}
 ctl.update();R.render(S,cam);}
 requestAnimationFrame(loop);
 
 const hot=window.claude?.hot;
-const start=d=>{if(d&&d.on)Object.assign(state.on,d.on);if(d&&typeof d.op==='number')state.op=d.op;apply();if(d&&d.sp)setSp(true,false);if(d&&d.ex)setEx(d.ex);};
-hot?.snapshot?.(()=>({on:state.on,op:state.op,sp:spOn,ex:exV}));
+const start=d=>{if(d&&d.on)Object.assign(state.on,d.on);if(d&&typeof d.op==='number')state.op=d.op;apply();if(d&&d.sp)setSp(true,false);if(d&&d.ex)setEx(d.ex);window.__setPal&&window.__setPal(!(d&&d.real===false));};
+hot?.snapshot?.(()=>({on:state.on,op:state.op,sp:spOn,ex:exV,real:state.real!==false}));
+document.getElementById('palBtn').addEventListener('click',()=>window.__setPal(!state.real));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 }
