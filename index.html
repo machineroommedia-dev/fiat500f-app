@@ -344,16 +344,16 @@ const pbz=cyl('carburante',.034,.035,[-1.0,.52,.22],'x',I('Pompa benzina meccani
 curve('carburante',[[-1.0,.555,.22],[-1.0,.66,.215],[-1.0,.77,.19],[-1.01,.80,.16],[-1.02,.79,.14]],.008,I('Tubo pompa–carburatore','Tubo in gomma telata dalla pompa al carburatore. Con la benzina moderna la gomma si indurisce: sostituiscilo se è crepato o rigido.','Manuale: Motore · Carburatore'));
 
 /* ---------- Sterzo e sospensioni ---------- */
-box('sterzo',[.08,.08,.12],[.98,.40,.22],I('Scatola sterzo','Olio SAE 90 EP, circa 0,12 litri. Gioco al volante: massimo un paio di centimetri sul bordo.','Manuale: Sterzo, sospensioni e ingrassaggio'));
-line('sterzo',[[.96,.43,.22],[.46,.80,.30]],.012,I('Piantone sterzo','Collega il volante alla scatola sterzo.','Manuale: Sterzo'));
+box('sterzo',[.08,.08,.12],[.86,.27,.20],I('Scatola sterzo','Fissata sotto il pianale del vano anteriore, dietro la balestra, sul lato guida: dal vano bagagli non si vede, si raggiunge da sotto. Olio SAE 90 EP, circa 0,12 litri. Gioco al volante: massimo un paio di centimetri sul bordo.','Manuale: Sterzo, sospensioni e ingrassaggio'));
+line('sterzo',[[.87,.30,.21],[.46,.80,.30]],.012,I('Piantone sterzo','Collega il volante alla scatola sterzo.','Manuale: Sterzo'));
 {const t=add('sterzo',new THREE.TorusGeometry(.18,.014,10,40),[.42,.83,.30],I('Volante','Guida a sinistra.','Manuale: Sterzo'));t.rotation.y=Math.PI/2;t.rotation.z=-.5;t.material.color.set('#ece5d3');t.material.roughness=.3;[0,2.1,4.2].forEach(a=>deco(t,new THREE.BoxGeometry(.17,.014,.008),[Math.cos(a-Math.PI/2)*.085,Math.sin(a-Math.PI/2)*.085,0],CHROME,[0,0,a-Math.PI/2]));deco(t,cylZ(.032,.03,24),[0,0,.004],{color:'#1d2024'});deco(t,cylZ(.022,.032,24),[0,0,.006],CHROME);}
 {const CH={color:'#cfd3d6',metalness:.85,roughness:.3},BK={color:'#202326',metalness:.5,roughness:.45};
-const pit=line('sterzo',[[.98,.37,.21],[1.0,.31,.17]],.011,I('Leva comando sterzo','Leva all\'uscita della scatola sterzo: trasmette il moto al tirante centrale.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
-box('sterzo',[.05,.06,.05],[.98,.40,-.22],I('Supporto leva di rinvio','Supporto sul lato destro, speculare alla scatola sterzo, con boccola da ingrassare.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
-line('sterzo',[[.98,.37,-.21],[1.0,.31,-.17]],.011,I('Leva di rinvio','Leva sul supporto destro: riceve il moto dal tirante centrale e lo passa al tirante destro.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
-const tc=line('sterzo',[[1.0,.31,.17],[1.0,.31,-.17]],.008,I('Tirante centrale sterzo','Asta trasversale tra leva comando e leva di rinvio, con due snodi sferici: nessun gioco ammesso.','Manuale: Sterzo, sospensioni e ingrassaggio'),CH);
-[.17,-.17].forEach(z=>deco(tc,new THREE.SphereGeometry(.014,14,10),[1.0,.31,z],BK));
-[.47,-.47].forEach(z=>{const t=line('sterzo',[[1.0,.31,z>0?.15:-.15],[.98,.335,z*.6],[.96,.36,z]],.008,I('Tirante sterzo '+(z>0?'sinistro':'destro'),'Dalla leva al braccio del fuso: si regola la convergenza ruotando il manicotto filettato. Controlla cuffie e giochi degli snodi.','Manuale: Sterzo'),CH);[[.99,.322,z*.32],[.97,.35,z*.88]].forEach(q=>deco(t,cylX(.012,.03,12),q,BK));});
+const pit=line('sterzo',[[.86,.25,.20],[.88,.22,.16]],.011,I('Leva comando sterzo','Leva all\'uscita della scatola sterzo: trasmette il moto al tirante centrale.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
+box('sterzo',[.05,.06,.05],[.86,.27,-.20],I('Supporto leva di rinvio','Supporto sotto il pianale sul lato destro, speculare alla scatola sterzo, con boccola da ingrassare.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
+line('sterzo',[[.86,.25,-.20],[.88,.22,-.16]],.011,I('Leva di rinvio','Leva sul supporto destro: riceve il moto dal tirante centrale e lo passa al tirante destro.','Manuale: Sterzo, sospensioni e ingrassaggio'),BK);
+const tc=line('sterzo',[[.88,.22,.16],[.88,.22,-.16]],.008,I('Tirante centrale sterzo','Asta trasversale tra leva comando e leva di rinvio, con due snodi sferici: nessun gioco ammesso.','Manuale: Sterzo, sospensioni e ingrassaggio'),CH);
+[.17,-.17].forEach(z=>deco(tc,new THREE.SphereGeometry(.014,14,10),[.88,.22,z],BK));
+[.47,-.47].forEach(z=>{const t=line('sterzo',[[.88,.22,z>0?.15:-.15],[.92,.29,z*.6],[.96,.36,z]],.008,I('Tirante sterzo '+(z>0?'sinistro':'destro'),'Dalla leva al braccio del fuso: si regola la convergenza ruotando il manicotto filettato. Controlla cuffie e giochi degli snodi.','Manuale: Sterzo'),CH);[[.99,.322,z*.32],[.97,.35,z*.88]].forEach(q=>deco(t,cylX(.012,.03,12),q,BK));});
 [.2,-.2].forEach(z=>{const st=box('sterzo',[.05,.07,.035],[.92,.285,z],I('Staffa balestra anteriore','Cavallotto che fissa la balestra alla scocca con il supporto elastico in gomma: se la gomma è crepata la sospensione batte.','Manuale: Sterzo, sospensioni e ingrassaggio'),CH);deco(st,new THREE.CylinderGeometry(.008,.008,.02,8),[0,-.04,0],BK);});
 const hn=cyl('elettrico',.045,.03,[1.06,.37,0],'x',I('Avvisatore acustico','Clacson elettrico sotto il muso, al centro. Se gracchia o tace controlla prima il contatto a massa e il pulsante al volante.','Manuale: Accensione e impianto elettrico'),BK);
 for(let k=0;k<12;k++){const a=k*Math.PI/6;deco(hn,cylX(.004,.034,6),[0,Math.cos(a)*.035,Math.sin(a)*.035],BK);}deco(hn,new THREE.BoxGeometry(.01,.08,.02),[-.03,.02,0],{color:'#7a2a22',metalness:.4,roughness:.5});}
@@ -492,6 +492,48 @@ const rc=box('abitacolo',[.32,.09,.9],[-.42,.37,0],iB,SEAT);const rb=box('abitac
 {const dash=box('abitacolo',[.1,.06,1.04],[.57,.77,0],I('Cruscotto','Pannello in lamiera verniciato in tinta carrozzeria, con bordo inferiore imbottito nero e vano portaoggetti. Qui si trovano tachimetro, spie (carica, pressione olio, luci, riserva) e commutatore a chiave.','Manuale: Accensione e impianto elettrico'),{color:'#d8452b',roughness:.3,metalness:.15});deco(dash,new THREE.CylinderGeometry(.018,.018,1.04,12),[-.05,-.035,0],{color:'#1b1d20',roughness:.7},[Math.PI/2,0,0]);
 deco(dash,cylX(.05,.02,28),[-.065,.02,.3],{color:'#111',roughness:.3});deco(dash,ringX(.052,.006),[-.072,.02,.3],CHROME);}
 }catch(e){console.error(e);}
+/* ---------- Motore v2: rifatto dalle foto (vano motore di Nicola + foto Commons) ---------- */
+try{{
+const EB={color:'#17191b',metalness:.35,roughness:.55},ALU={color:'#bdb9b0',metalness:.72,roughness:.4},CI={color:'#6e5b51',metalness:.3,roughness:.78},STL={color:'#3b3e42',metalness:.75,roughness:.38},RUB={color:'#111214',metalness:0,roughness:.9};
+const paint=(m,o)=>{const t=x=>{if(x.isMesh&&x.material&&x.material.color){x.material.color.set(o.color);x.material.metalness=o.metalness;x.material.roughness=o.roughness;if(x.material.emissive)x.material.emissive.set('#000000');}};t(m);};
+const findP=re=>picks.filter(m=>m.userData&&m.userData.info&&re.test(m.userData.info.t)&&m.parent&&m.parent.isGroup);
+/* basamento e coppa neri, con flange e alette */
+paint(blk,EB);[.135,-.135].forEach(y=>deco(blk,new THREE.BoxGeometry(.315,.014,.435),[0,y,0],EB));
+for(let k=-2;k<=2;k++)deco(blk,new THREE.BoxGeometry(.012,.22,.43),[k*.055,0,0],EB);
+paint(coppa,EB);for(let k=-3;k<=3;k++)deco(coppa,new THREE.BoxGeometry(.22,.02,.008),[0,-.03,k*.045],EB);
+/* convogliatore: chiocciola della ventola sul lato sinistro + cappa sopra i cilindri */
+conv.geometry.dispose();conv.geometry=cylX(.115,.20,40);conv.position.set(-1.22,.60,.20);paint(conv,EB);
+deco(conv,new THREE.BoxGeometry(.36,.035,.30),[.04,.20,-.20],EB);
+deco(conv,new THREE.BoxGeometry(.32,.23,.02),[.04,.07,-.37],EB);
+deco(conv,new THREE.BoxGeometry(.32,.12,.02),[.04,.15,-.05],EB);deco(conv,new THREE.BoxGeometry(.02,.24,.36),[.215,.075,-.20],EB);
+deco(conv,ringX(.117,.007),[-.10,0,0],EB);deco(conv,ringX(.117,.007),[.10,0,0],EB);
+for(let k=0;k<8;k++){const a=k*Math.PI/4;deco(conv,cylX(.006,.012,6),[-.103,Math.cos(a)*.107,Math.sin(a)*.107],STL);}
+/* dinamo dentro la chiocciola, sporge dietro con la puleggia */
+dyn.position.set(-1.27,.60,.20);paint(dyn,{color:'#2b2d30',metalness:.5,roughness:.45});
+pdyn.position.set(-1.405,.60,.20);paint(pdyn,STL);
+/* puleggia albero motore (con filtro centrifugo) in basso a sinistra */
+const pcf=findP(/^puleggia con filtro centrifugo/i)[0];
+if(pcf){pcf.position.set(-1.40,.40,.10);pcf.geometry.dispose();pcf.geometry=cylX(.078,.035,40);paint(pcf,STL);deco(pcf,ringX(.079,.006),[-.012,0,0],{color:'#2a2c2f',metalness:.6,roughness:.5});deco(pcf,cylX(.018,.04,16),[-.02,0,0],STL);}
+/* cinghia: anello chiuso tangente alle due pulegge */
+{const C=[[.10,.40,.081],[.20,.60,.056]],P=[];C.forEach(([z,y,r])=>{for(let k=0;k<48;k++){const a=k/48*Math.PI*2;P.push([z+Math.cos(a)*r,y+Math.sin(a)*r]);}});
+P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+const H=lo.slice(0,-1).concat(up.slice(0,-1));const c=new THREE.CatmullRomCurve3(H.map(([z,y])=>new THREE.Vector3(-1.405,y,z)),true);
+belt.geometry.dispose();belt.geometry=new THREE.TubeGeometry(c,160,.007,8,true);paint(belt,RUB);}
+/* marmitta cilindrica in basso, collettori in ghisa */
+marm.geometry.dispose();marm.geometry=cylZ(.066,.56,32);marm.scale.set(1,1.1,1);marm.position.set(-1.43,.26,-.04);paint(marm,{color:'#4f4943',metalness:.45,roughness:.72});
+[.28,-.28].forEach(z=>deco(marm,new THREE.TorusGeometry(.066,.006,8,32),[0,0,z],{color:'#3d3833',metalness:.5,roughness:.6}));
+findP(/^(collettore di scarico|flangia collettore)/i).forEach(m=>paint(m,CI));
+/* supporto elastico posteriore in alluminio (come nella foto) */
+const mnt=box('motore',[.05,.11,.09],[-1.40,.42,-.03],I('Supporto posteriore motore','Supporto in alluminio fuso avvitato al basamento, appoggiato alla traversa posteriore con un tassello in gomma. Se la gomma è cotta il motore vibra e sbatte in partenza.','Manuale: Motore'),ALU);
+mnt.userData.info.tav=['A0.01'];deco(mnt,new THREE.BoxGeometry(.06,.025,.11),[-.005,-.065,0],RUB);
+[[-.028,.03,.028],[-.028,.03,-.028],[-.028,-.03,.028],[-.028,-.03,-.028]].forEach(q=>deco(mnt,cylX(.008,.012,6),q,STL));
+deco(mnt,new THREE.BoxGeometry(.03,.06,.012),[.0,.0,.05],ALU);deco(mnt,new THREE.BoxGeometry(.03,.06,.012),[.0,.0,-.05],ALU);
+ENG2.push(mnt);
+/* filtro aria: tamburo nero con coperchio e fascetta */
+paint(fair,EB);deco(fair,new THREE.CylinderGeometry(.094,.094,.02,32),[0,.08,0],EB);deco(fair,new THREE.TorusGeometry(.091,.004,6,40),[0,-.02,0],STL,[Math.PI/2,0,0]);
+}}catch(e){console.error('motore v2',e);}
 /* ---------- Spaccato motore ---------- */
 const engOuter=[blk,...cyls,cop,conv,coppa,dyn,pdyn,belt,carb,fair,marm,fr].concat(ENG2);
 const spG=new THREE.Group();spG.visible=false;G.motore.add(spG);
@@ -746,8 +788,8 @@ const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(
 const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,t] of T){if(re.test(inf.t)){inf.tav=t;break;}}});}
 /* ---------- Colori reali / colori per impianto ---------- */
 {const REAL=[
-[/^(basamento motore|cilindro e testata|cambio e differenziale|campana frizione|frizione)/i,'#a3a8ad',.55,.45],[/^(coperchio punterie|convogliatore|dinamo|puleggia dinamo|filtro aria|coppa olio|bocchettone olio|condotto aria|tubo sfiato)/i,'#15181b',.4,.28],
-[/^(carburatore)/i,'#b8b2a4',.6,.4],[/^collettore/i,'#9a8f86',.35,.88],[/^marmitta/i,'#4d4540',.5,.6],[/^(semiasse|giunto|cuffia|supporto elastico|mozzo)/i,'#26292d',.3,.6],
+[/^(cilindro e testata|cambio e differenziale|campana frizione|frizione)/i,'#a3a8ad',.55,.45],[/^basamento motore/i,'#1a1c1f',.35,.55],[/^supporto posteriore motore/i,'#bdb9b0',.72,.4],[/^(coperchio punterie|convogliatore|dinamo|puleggia dinamo|filtro aria|coppa olio|bocchettone olio|condotto aria|tubo sfiato)/i,'#15181b',.4,.28],
+[/^(carburatore)/i,'#b8b2a4',.6,.4],[/^collettore/i,'#6e5b51',.3,.8],[/^marmitta/i,'#4d4540',.5,.6],[/^(semiasse|giunto|cuffia|supporto elastico|mozzo)/i,'#26292d',.3,.6],
 [/^tubo serbatoio/i,'#e3c04a',.05,.45],[/^(tubo rigido|tubo pompa|tubo serbatoio|raccordo)/i,'#b87333',.85,.3],[/^tubo flessibile/i,'#151719',.1,.8],[/^(pompa freni|cilindretto)/i,'#7d8287',.7,.4],[/^tamburo/i,'#3b3f44',.6,.5],[/^serbatoio liquido/i,'#e8e4da',.1,.4],
 [/^(cavo|leva|asta)/i,'#3a3e42',.7,.4],[/^pedale/i,'#2a2e33',.4,.5],
 [/^bobina/i,'#9a6a40',.75,.4],[/^batteria/i,'#1c1e21',.1,.5],[/^(cablaggio|cavi)/i,'#1a1a1a',.1,.7],[/^cavo batteria/i,'#8a1c1c',.1,.6],[/^(bobina|motorino|regolatore|spinterogeno|commutatore|scatola fusibili|leva di avviamento|comando leva)/i,'#24272b',.5,.45],
