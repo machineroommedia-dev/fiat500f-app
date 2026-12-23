@@ -233,16 +233,29 @@ const I=(t,d,s,c)=>({t,d,s,c});
 
 /* ---------- Scocca ---------- */
 const sh=new THREE.Shape();
-sh.moveTo(1.46,.24);sh.lineTo(1.49,.42);
-sh.bezierCurveTo(1.50,.62,1.20,.74,.62,.80);
-sh.bezierCurveTo(.45,.95,.35,1.25,.18,1.31);
+/* profilo laterale (R4): muso più corto e alto, cofano anteriore che sale verso il parabrezza, passaruota ritagliati */
+const WA=[.92,.27,.37];/* passaruota: centro ruota e raggio del taglio (meno il bordo arrotondato) */
+sh.moveTo(1.40,.24);sh.lineTo(1.43,.40);sh.lineTo(1.437,.52);
+sh.bezierCurveTo(1.445,.70,1.36,.785,1.20,.815);
+sh.bezierCurveTo(.98,.85,.76,.87,.60,.885);
+sh.bezierCurveTo(.48,1.00,.36,1.24,.18,1.31);
 sh.bezierCurveTo(-.15,1.35,-.45,1.33,-.62,1.27);
 sh.bezierCurveTo(-.85,1.18,-1.05,1.00,-1.20,.90);
 sh.bezierCurveTo(-1.42,.80,-1.50,.65,-1.49,.42);
-sh.lineTo(-1.46,.24);sh.lineTo(1.46,.24);
-const bg=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:4,curveSegments:28});
+sh.lineTo(-1.46,.24);
+{const a=Math.asin((WA[1]-.24)/WA[2]);[-WA[0],WA[0]].forEach(cx=>sh.absarc(cx,WA[1],WA[2],Math.PI+a,-a,true));}
+sh.lineTo(1.40,.24);
+const bg0=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:4,curveSegments:28});
+/* toglie le pareti che attraverserebbero l'auto da una ruota all'altra: restano i bordi arrotondati dei passaruota */
+const bg=(()=>{const P=bg0.attributes.position,N=bg0.attributes.normal,U=bg0.attributes.uv,keep=[];
+const inArch=(x,y,z)=>{const dx=Math.abs(x)-WA[0],dy=y-WA[1];const d=Math.hypot(dx,dy);return z>.004&&z<1.196&&y>.235&&d<WA[2]+.004&&d>WA[2]-.06;};
+for(let i=0;i<P.count;i+=3){let all=true;for(let k=0;k<3;k++)if(!inArch(P.getX(i+k),P.getY(i+k),P.getZ(i+k))){all=false;break;}if(!all)keep.push(i);}
+const g=new THREE.BufferGeometry(),f=(A,n)=>{const a=new Float32Array(keep.length*3*n);keep.forEach((i,j)=>{for(let k=0;k<3;k++)for(let c=0;c<n;c++)a[(j*3+k)*n+c]=A.array[(i+k)*n+c];});return new THREE.BufferAttribute(a,n);};
+g.setAttribute('position',f(P,3));g.setAttribute('normal',f(N,3));if(U)g.setAttribute('uv',f(U,2));bg0.dispose();return g;})();
 bg.translate(0,0,-.6);
-{const p=bg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);let t=Math.min(1,Math.max(0,(y-.82)/.5));t=t*t*(3-2*t);const x=Math.abs(p.getX(i));let u=Math.min(1,Math.max(0,(x-1.05)/.5));p.setZ(i,p.getZ(i)*(1-.2*t)*(1-.11*u*u));}bg.computeVertexNormals();}
+{const p=bg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);let t=Math.min(1,Math.max(0,(y-.82)/.5));t=t*t*(3-2*t);const x=Math.abs(p.getX(i));let u=Math.min(1,Math.max(0,(x-1.05)/.5));p.setZ(i,p.getZ(i)*(1-.2*t)*(1-.11*u*u));
+/* R4: muso tondo visto di fronte (cofano bombato, spalle dei parafanghi arrotondate) */
+const sx=p.getX(i);if(sx>.42){let f=Math.min(1,(sx-.42)/.3);f=f*f*(3-2*f);let s2=Math.min(1,Math.max(0,(y-.42)/.42));s2=s2*s2*(3-2*s2);const zn=Math.min(1,Math.abs(p.getZ(i))/.66);p.setZ(i,p.getZ(i)*(1-.07*f*s2));p.setY(i,y-.075*f*s2*zn*zn*zn*zn);}}bg.computeVertexNormals();}
 const shellMat=new THREE.MeshStandardMaterial({color:COL.scocca,transparent:true,opacity:.18,roughness:.3,metalness:.1,side:THREE.DoubleSide,depthWrite:false});
 const shell=new THREE.Mesh(bg,shellMat);shell.renderOrder=2;
 shell.userData={layer:'scocca',info:I('Scocca portante','Carrozzeria in lamiera d\'acciaio che fa anche da telaio: pianale, longheroni e pannelli lavorano insieme. Punti di ruggine tipici: pianale, longheroni, fondo parafanghi, vano batteria e bordo basso delle porte.','Manuale: Carrozzeria, antiruggine e rimessaggio')};
@@ -254,11 +267,44 @@ const _rc=new THREE.Raycaster();
 function SURF(o,d){shell.updateMatrixWorld(true);_rc.set(V(o),V(d).normalize());const h=_rc.intersectObject(shell,false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(_rc.ray.direction)>0)n.negate();return{p:h.point.clone(),n:n.normalize()};}
 const X1=new THREE.Vector3(1,0,0);
 function onSurf(m,s,dir){m.position.copy(s.p);m.quaternion.setFromUnitVectors(X1,dir.clone().normalize());}
-/* finestrini laterali */
-[.61,-.61].forEach(z=>{const w=new THREE.Shape();w.moveTo(.42,.92);w.bezierCurveTo(.36,1.10,.30,1.20,.16,1.23);w.lineTo(-.58,1.20);w.bezierCurveTo(-.78,1.12,-.92,1.02,-1.02,.92);w.lineTo(.42,.92);
-const pts=w.getPoints(40).map(p=>new THREE.Vector3(p.x,p.y,z*(1-.2*Math.min(1,Math.max(0,(p.y-.82)/.5)))));
-G.scocca.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:COL.scocca,transparent:true,opacity:.8})));});
-
+/* ---------- Fiancate (R4): porte, maniglie, cornici dei finestrini, passaruota ---------- */
+var DOORP=[];
+/* SURFL: come SURF ma in coordinate del modello (+z = lato sinistro) */
+const SURFL=(o,d)=>{const h=SURF([o[0],o[1],-o[2]],[d[0],d[1],-d[2]]);if(!h)return null;h.p.z=-h.p.z;h.n.z=-h.n.z;return h;};
+try{{
+const onSide=(x,y,sg,off)=>{const h=SURFL([x,y,sg*2],[0,0,-sg]);return h?h.p.add(h.n.multiplyScalar(off)):null;};
+const tubeOn=(pts2,sg,r,closed,off)=>{const P=[];pts2.forEach(([x,y])=>{const q=onSide(x,y,sg,off);if(q)P.push(q);});return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P,!!closed,'catmullrom',.2),Math.max(60,P.length*6),r,6,!!closed);};
+const seg=(A,n)=>{const out=[];for(let i=0;i<A.length-1;i++)for(let k=0;k<n;k++){const t=k/n;out.push([A[i][0]+(A[i+1][0]-A[i][0])*t,A[i][1]+(A[i+1][1]-A[i][1])*t]);}out.push(A[A.length-1]);return out;};
+const SEAM={color:'#17191b',roughness:.7,metalness:.1},CHR={color:'#e3e6e8',metalness:.95,roughness:.15};
+/* contorno porta (apertura controvento, cerniere davanti) e cornici dei vetri */
+const DOOR=seg([[.565,.285],[.57,.62],[.565,.86],[.47,.93],[.40,1.03],[.30,1.17],[.19,1.245],[.0,1.255],[-.20,1.25],[-.355,1.245],[-.36,.86],[-.355,.285],[.565,.285]],6);
+const WIN=seg([[.455,.875],[.39,.99],[.31,1.12],[.235,1.195],[.10,1.212],[-.30,1.208],[-.305,.875],[.455,.875]],6);
+const QW=seg([[-.40,.875],[-.40,1.20],[-.60,1.178],[-.76,1.10],[-.87,.99],[-.925,.875],[-.40,.875]],6);
+[1,-1].forEach(sg=>{const sd=sg>0?'sinistra':'destra';
+const d=add('scocca',tubeOn(DOOR,sg,.0032,true,.002),[0,0,0],I('Porta '+sd,'Porta in lamiera con cerniere sul davanti (la 500 F ha abbandonato le porte «controvento» delle serie precedenti): vetro discendente con alzacristallo, deflettore apribile e maniglia esterna a pulsante. Controlla la ruggine nel bordo basso e negli scarichi dell\u2019acqua, il gioco delle cerniere e le guarnizioni: se la porta si abbassa quando la apri, cambia perni e boccole delle cerniere.','Manuale: Carrozzeria'),SEAM);
+d.userData.info.tav=['L1.09'];
+{const NU=26,NV=12,P=[],IX=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const x=.556-.902*i/NU,y=.295+.57*j/NV;const q=onSide(x,y,sg,.0015)||new THREE.Vector3(x,y,sg*.6);P.push(q.x,q.y,q.z);}
+for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+NU+1;IX.push(a,a+1,b,a+1,b+1,b);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(IX);g.computeVertexNormals();
+const pn=deco(d,g,[0,0,0],{transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide,roughness:.3,metalness:.1});pn.renderOrder=3;DOORP.push(pn.material);}
+deco(d,tubeOn(WIN,sg,.0042,true,.004),[0,0,0],CHR);
+deco(d,tubeOn(seg([[.455,.875],[.30,.88],[.30,1.16]],4),sg,.003,false,.004),[0,0,0],CHR);
+/* maniglia esterna con pulsante, in fondo alla porta */
+const hp=SURFL([-.25,.715,sg*2],[0,0,-sg]);if(hp){const q=hp.n.clone();
+const hm=add('scocca',new THREE.BoxGeometry(.09,.016,.012),[0,0,0],I('Maniglia esterna porta '+sd,'Maniglia cromata fissa con pulsante: premendo il pulsante si sgancia la serratura. Se la porta non si apre da fuori controlla l\u2019astina di rimando e la molla del pulsante; la guarnizione sotto la maniglia evita infiltrazioni e graffi alla vernice.','Manuale: Carrozzeria'),CHR);
+hm.position.copy(hp.p).add(q.clone().multiplyScalar(.012));hm.userData.info.tav=['L1.09'];
+{const yv=q.clone().cross(X1).normalize(),xv=yv.clone().cross(q).normalize();hm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xv,yv,q));}
+[-.038,.038].forEach(dx=>deco(hm,new THREE.BoxGeometry(.016,.022,.016),[dx,0,-.008],CHR));
+deco(hm,new THREE.CylinderGeometry(.0065,.0065,.008,16).rotateX(Math.PI/2),[-.034,0,.008],CHR);
+deco(hm,new THREE.BoxGeometry(.1,.026,.003),[0,0,-.0135],{color:'#111214',roughness:.8});}
+/* cornice del vetro posteriore fisso */
+const qw=add('scocca',tubeOn(QW,sg,.0035,true,.003),[0,0,0],I('Cornice vetro laterale posteriore '+sd,'Profilo in gomma con filetto del vetro fisso dietro la porta. Se la gomma è indurita e crepata entra acqua che ristagna sul fondo dietro il sedile: cambiala insieme al filetto.','Manuale: Carrozzeria'),CHR);qw.userData.info.tav=['L1.05'];
+/* passaruota (lamiera interna scura dietro le ruote) */
+[[WA[0],'anteriore'],[-WA[0],'posteriore']].forEach(([cx,ap])=>{const r=WA[2]-.05+.004;const g=new THREE.CylinderGeometry(r,r,.24,40,1,true,Math.PI-1.48,2.96);g.rotateX(Math.PI/2);
+const pw=add('telaio',g,[cx,WA[1],sg*.49],I('Passaruota '+ap+' '+sd,'Lamiera interna che chiude il vano della ruota '+ap+' e protegge l\u2019abitacolo'+(cx>0?' e il vano bagagli':' e il vano motore')+' da acqua, fango e sassi. È uno dei punti dove la ruggine attacca di più: puliscilo dal fango, controlla i bordi saldati e ripassa il protettivo sottoscocca.','Manuale: Carrozzeria, antiruggine e rimessaggio'),{color:'#202326',roughness:.85,metalness:.1,side:THREE.DoubleSide});
+pw.userData.info.tav=['L1.04'];});
+});
+}}catch(e){console.error('fiancate',e);}
 
 /* ---------- Dettagli carrozzeria: griglia cofano motore, baffi anteriori ---------- */
 try{{
@@ -454,11 +500,11 @@ deco(marm,cylX(.02,.14,16),[-.09,-.03,.22],{color:'#6a5e52',metalness:.6,roughne
 deco(gbx,new THREE.BoxGeometry(.012,.225,.305),[.06,0,0],{color:'#8d9298',metalness:.6,roughness:.4});[[-.11,-.13],[.11,-.13],[-.11,.13],[.11,.13]].forEach(([dx,dz])=>deco(gbx,new THREE.CylinderGeometry(.008,.008,.012,10),[dx,.116,dz],{color:'#d8dde2',metalness:.9,roughness:.2}));
 [[-.05,.09,.04,'#c22'],[.05,.09,.04,'#222']].forEach(([dx,dy,dz,c])=>deco(bat,new THREE.CylinderGeometry(.012,.012,.02,14),[dx,dy,dz],{color:c,metalness:.3}));for(let k=0;k<6;k++)deco(bat,new THREE.CylinderGeometry(.009,.009,.01,10),[-.06+k*.024,.088,-.03],DARK);
 
-[.665,-.665].forEach(z=>box('scocca',[1.18,.012,.006],[.02,.31,z],I('Modanatura sottoporta '+(z>0?'sinistra':'destra'),'Profilo cromato lungo il sottoporta, fissato con mollette: se è ammaccato si sostituisce, le mollette arrugginite vanno cambiate insieme.','Manuale: Carrozzeria, antiruggine e rimessaggio'),{color:'#e2e6ea',metalness:.95,roughness:.15}));
+[.665,-.665].forEach(z=>box('scocca',[1.12,.012,.006],[0,.31,z],I('Modanatura sottoporta '+(z>0?'sinistra':'destra'),'Profilo cromato lungo il sottoporta, fissato con mollette: se è ammaccato si sostituisce, le mollette arrugginite vanno cambiate insieme.','Manuale: Carrozzeria, antiruggine e rimessaggio'),{color:'#e2e6ea',metalness:.95,roughness:.15}));
 /* paraurti e collettori di scarico */
 {const pb=(x,nm,tv)=>{const sg=x>0?1:-1;const pts=[[x-sg*.17,.36,-.63],[x-sg*.06,.355,-.56],[x-sg*.005,.35,-.36],[x+sg*.005,.35,0],[x-sg*.005,.35,.36],[x-sg*.06,.355,.56],[x-sg*.17,.36,.63]].map(a=>new THREE.Vector3(...a));const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.012,10,false);g.translate(0,-.35,0);g.scale(1,2.6,1);g.translate(0,.35,0);
 const m=add('telaio',g,[0,0,0],I(nm,'Lama paraurti cromata con fissaggi alla scocca. Controlla ruggine sotto la cromatura e lo stato delle staffe.','Manuale: Carrozzeria',tv),{color:'#e2e6ea',metalness:.95,roughness:.16});return m;};
-pb(1.535,'Paraurti anteriore','vedi tav. L3.06');pb(-1.535,'Paraurti posteriore','vedi tav. L3.07');
+pb(1.465,'Paraurti anteriore','vedi tav. L3.06');pb(-1.535,'Paraurti posteriore','vedi tav. L3.07');
 [.1,-.1].forEach((z0,i)=>{const x0=i?-1.25:-1.11;curve('motore',[[x0,.62,z0*.2-.08],[x0-.04,.5,-.2],[-1.28,.36,-.24],[-1.36,.32,-.2]],.021,I('Collettore di scarico cilindro '+(i+1),'Porta i gas dalla testata alla marmitta. Guarnizioni bruciate causano scoppi in rilascio e odore di gas in abitacolo.','Manuale: Diagnosi dei guasti','vedi tav. A2.55'),{color:'#5a504a',metalness:.6,roughness:.5});});}
 /* dettagli dalla foto reale del vano motore */
 var ENG2=[];{
@@ -735,7 +781,7 @@ brBtn.addEventListener('click',()=>window.__setBr(!brOn));
 }catch(e){console.error(e);}
 
 /* ---------- Codici dal catalogo ricambi Fiat Tipo 110 F (2a ed., settembre 1965) ---------- */
-{const K=[[/^baffi/i,'984583 sigla (stemma) · 4116299 · 4124536 modanature — tav. L1.25 (abbinamento da verificare)'],[/^luce anteriore di posizione/i,'4124786 · 4126068 fanale anteriore — tav. F6.32'],[/^indicatore laterale/i,'4125725 indicatore ottico — tav. F5.01'],[/^luce targa/i,'4009813 · 4122324 · 4122325 fanale targa (9909523 cappuccio paraluce · 9911959 trasparente · 9908274 portalampada) — tav. F6.35'],[/^cofano motore/i,'4026239 coperchio · 986116 · 5000451 cerniere mobili · 986118 cerniera fissa · 986119 dispositivo chiusura · 4003627 profilato gomma · 4015735 tirante · 895519 · 973834 tamponi gomma — tav. L1.01'],[/^lampeggiatore/i,'970774 lampeggiatore — tav. F5.01'],[/^deviatore/i,'4133044 devioguida e devioluci — tav. F5.01'],[/^spie del quadro/i,'4129904 strumento con contachilometri · 4055044 · 4056886 indicatori ottici — tav. F5.03'],[/^(interruttore illuminazione quadro|comando indicatore riserva|trasmettitore pressione olio|interruttore porta)/i,'872191 · 4119732 interruttori — tav. F5.03 (abbinamento da verificare)'],[/^(commutatore illuminazione|interruttore illuminazione esterna)/i,'vedi tav. F4.01 / F5.01'],[/^interruttore tergicristallo/i,'4119728 commutatore — tav. F5.05'],[/^(motorino tergicristallo|spazzola tergicristallo)/i,'4117089 · 4117091 tergicristallo compl. · 4052891 · 4110066 bracci · 4052946 spatola — tav. F5.05 / F6.65'],[/^scatola fusibili/i,'10858090 valvola 8 A — tav. F4.01'],[/^pulsante avvisatore/i,'4033666 comando avvisatore — tav. F5.01'],[/^tetto apribile/i,'4122852 rivestimento tela · 4044973 · 4128460 traverse · 4130206 chiusura — tav. L1.06'],[/^tubo aria riscald/i,'4048205 tubo ant. · 4052231 tubo post. · 4061418 · 4061419 manicotti — tav. E1.01'],[/^(leva comando sterzo|leva di rinvio|supporto leva di rinvio)/i,'4101808 · 4102378 leva rinvio · 4101807 · 4102377 supporto · 4110405 · 4111030 leva — tav. D2.10 / D2.02'],[/^tirante centrale/i,'4101815 tirante compl. · 4100867 tirante — tav. D2.10'],[/^staffa balestra/i,'4104973 staffetta · 986083 supporto elastico · 987791 supporto — tav. D3.01'],[/^avvisatore/i,'4109921 avvisatore · 4033666 comando — tav. F5.01'],[/^ruota di scorta/i,'4122890 ruota · pneumatico 125 R 12'],[/^tappeto vano/i,'vedi tav. L (allestimento interno)'],[/^manovella del cric/i,'vedi tav. attrezzi di bordo'],[/^bocchettone olio/i,'4111631 tromba · 4121514 tappo compl. · 4111724 asta livello olio — tav. A3.01'],
+{const K=[[/^scocca portante/i,'4132374 fiancata s compl. · 4132373 · 4122653 fiancata d compl. · 4122774 (01) · 4127621 (02) padiglione · 4116185 · 4116184 montanti ant. s/d — tav. L1.05 (abbinamento da verificare)'],[/^paratia vano motore/i,'988383 parete (tav. L1.01) · 4114868 parete (tav. L1.04) — abbinamento da verificare'],[/^paratia vano anteriore/i,'4128845 parete (tav. L1.03) · 4130424 (01) · 4130689 (02) ossatura frontale (tav. L1.04) — abbinamento da verificare'],[/^porta (sinistra|destra)/i,'4124029 porta s compl. · 4124028 porta d compl. (01) · 4088438 · 4088437 cornici s/d compl. · 4114066 tirante arresto porta — tav. L1.09'],[/^maniglia esterna porta/i,'4085812 maniglia s · 4085811 maniglia d · 4135235 maniglia est. — tav. L1.09 (abbinamento da verificare)'],[/^passaruota anteriore/i,'4114467 passaruota ant. s · 4114466 passaruota ant. d — tav. L1.04'],[/^passaruota posteriore/i,'4113853 passaruota post. s · 4113852 passaruota post. d — tav. L1.04'],[/^cornice vetro laterale/i,'vedi tav. L1.05 (rivestimenti laterali) e profilati gomma'],[/^baffi/i,'984583 sigla (stemma) · 4116299 · 4124536 modanature — tav. L1.25 (abbinamento da verificare)'],[/^luce anteriore di posizione/i,'4124786 · 4126068 fanale anteriore — tav. F6.32'],[/^indicatore laterale/i,'4125725 indicatore ottico — tav. F5.01'],[/^luce targa/i,'4009813 · 4122324 · 4122325 fanale targa (9909523 cappuccio paraluce · 9911959 trasparente · 9908274 portalampada) — tav. F6.35'],[/^cofano motore/i,'4026239 coperchio · 986116 · 5000451 cerniere mobili · 986118 cerniera fissa · 986119 dispositivo chiusura · 4003627 profilato gomma · 4015735 tirante · 895519 · 973834 tamponi gomma — tav. L1.01'],[/^lampeggiatore/i,'970774 lampeggiatore — tav. F5.01'],[/^deviatore/i,'4133044 devioguida e devioluci — tav. F5.01'],[/^spie del quadro/i,'4129904 strumento con contachilometri · 4055044 · 4056886 indicatori ottici — tav. F5.03'],[/^(interruttore illuminazione quadro|comando indicatore riserva|trasmettitore pressione olio|interruttore porta)/i,'872191 · 4119732 interruttori — tav. F5.03 (abbinamento da verificare)'],[/^(commutatore illuminazione|interruttore illuminazione esterna)/i,'vedi tav. F4.01 / F5.01'],[/^interruttore tergicristallo/i,'4119728 commutatore — tav. F5.05'],[/^(motorino tergicristallo|spazzola tergicristallo)/i,'4117089 · 4117091 tergicristallo compl. · 4052891 · 4110066 bracci · 4052946 spatola — tav. F5.05 / F6.65'],[/^scatola fusibili/i,'10858090 valvola 8 A — tav. F4.01'],[/^pulsante avvisatore/i,'4033666 comando avvisatore — tav. F5.01'],[/^tetto apribile/i,'4122852 rivestimento tela · 4044973 · 4128460 traverse · 4130206 chiusura — tav. L1.06'],[/^tubo aria riscald/i,'4048205 tubo ant. · 4052231 tubo post. · 4061418 · 4061419 manicotti — tav. E1.01'],[/^(leva comando sterzo|leva di rinvio|supporto leva di rinvio)/i,'4101808 · 4102378 leva rinvio · 4101807 · 4102377 supporto · 4110405 · 4111030 leva — tav. D2.10 / D2.02'],[/^tirante centrale/i,'4101815 tirante compl. · 4100867 tirante — tav. D2.10'],[/^staffa balestra/i,'4104973 staffetta · 986083 supporto elastico · 987791 supporto — tav. D3.01'],[/^avvisatore/i,'4109921 avvisatore · 4033666 comando — tav. F5.01'],[/^ruota di scorta/i,'4122890 ruota · pneumatico 125 R 12'],[/^tappeto vano/i,'vedi tav. L (allestimento interno)'],[/^manovella del cric/i,'vedi tav. attrezzi di bordo'],[/^bocchettone olio/i,'4111631 tromba · 4121514 tappo compl. · 4111724 asta livello olio — tav. A3.01'],
 [/^condotto aria carb/i,'4039386 gomito · 4053847 · 4053849 manicotti · 4082647 collare — tav. A2.04'],
 [/^filtro aria/i,'4068933 · 4068934 elemento filtrante · 4121024 coperchio — tav. A2.04'],
 [/^cavo (candela|alta tensione)/i,'19110094 · 19155190 cavo candele e alta tensione · 12056686 cappuccio — tav. F1.01'],
@@ -836,9 +882,9 @@ brBtn.addEventListener('click',()=>window.__setBr(!brOn));
 [/^cavo (candela|alta tensione)/i,'19110094 · 19155190 cavo candele e alta tensione (a metraggio) — tav. F1.01'],
 [/^tubo aria riscald/i,'4061418 manicotto sup. · 4061419 manicotto inf. · raccordi 4061420 s · 4061421 d · tubo ant. 4048205 · tubo post. 4052231 (quale tratto corrisponda va verificato) — tav. E1.01'],
 [/^interruttore luci stop/i,'non trovato nelle tavole C del catalogo 1965; i ricambisti indicano OE 4165210 (anche 31331116)']];
-const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,c] of K){if(re.test(inf.t)){inf.c=c;break;}}});}
+const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);for(const [re,c] of K){if(re.test(inf.t)){inf.c=c;break;}}});}
 /* note di versione dalle fonti (Passione500, schede d'asta e forum 500) */
-{const NV=[[/^scocca/i,'Prima serie «otto bulloni»: le prime 500 F (da marzo 1965 per pochi mesi, fino a fine 1965 secondo le fonti) avevano le cerniere delle porte fissate con 4 bulloni per lato (8 per porta). Dopo, 4 bulloni per porta. Porte, montanti e lamierati delle due versioni non sono intercambiabili: conta i bulloni della tua prima di ordinare.'],[/^motorino di avviamento/i,'Cambia al motore n. 1.200.478: fino al n. 1.200.477 motorino, bendix, staffa di rinforzo e piastra distanziale tipo D; dal n. 1.200.478 i ricambi tipo F/L. Leggi il numero motore sul basamento prima di ordinare.'],[/^spinterogeno/i,'Lo spinterogeno revisionato «500 F da settembre 1965 / L» vale per le F costruite da settembre 1965: controlla la data della tua (1966 = sì).'],[/^(dinamo|regolatore di tensione)/i,'Le fonti riportano dinamo da 180 W o da 230 W a seconda della serie; il regolatore va abbinato alla dinamo montata. Leggi la targhetta della dinamo prima di comprare il regolatore.'],[/^scatola fusibili/i,'Prima serie: scatola fusibili con coperchio fissato da una vite a galletto; serie successive: coperchio a scatto.']];
+{const NV=[[/^(scocca|porta (sinistra|destra))/i,'Prima serie «otto bulloni»: le prime 500 F (da marzo 1965 per pochi mesi, fino a fine 1965 secondo le fonti) avevano le cerniere delle porte fissate con 4 bulloni per lato (8 per porta). Dopo, 4 bulloni per porta. Porte, montanti e lamierati delle due versioni non sono intercambiabili: conta i bulloni della tua prima di ordinare.'],[/^motorino di avviamento/i,'Cambia al motore n. 1.200.478: fino al n. 1.200.477 motorino, bendix, staffa di rinforzo e piastra distanziale tipo D; dal n. 1.200.478 i ricambi tipo F/L. Leggi il numero motore sul basamento prima di ordinare.'],[/^spinterogeno/i,'Lo spinterogeno revisionato «500 F da settembre 1965 / L» vale per le F costruite da settembre 1965: controlla la data della tua (1966 = sì).'],[/^(dinamo|regolatore di tensione)/i,'Le fonti riportano dinamo da 180 W o da 230 W a seconda della serie; il regolatore va abbinato alla dinamo montata. Leggi la targhetta della dinamo prima di comprare il regolatore.'],[/^scatola fusibili/i,'Prima serie: scatola fusibili con coperchio fissato da una vite a galletto; serie successive: coperchio a scatto.']];
 const seen=new Set();picks.forEach(m=>{const inf=m.userData&&m.userData.info;if(!inf||seen.has(inf))return;seen.add(inf);const f=NV.find(x=>x[0].test(inf.t));if(f)inf.v=(inf.v?inf.v+' ':'')+f[1];});}
 /* riferimenti allo schema elettrico 500 F */
 {const N=[[/^luce anteriore di posizione/i,1],[/^faro anteriore/i,2],[/^avvisatore acustico/i,3],[/^batteria/i,4],[/^indicatore laterale/i,5],[/^interruttore luci stop/i,6],[/^comando indicatore riserva/i,7],[/^lampeggiatore/i,8],[/^motorino tergicristallo/i,9],[/^scatola fusibili/i,10],[/^interruttore porta/i,11],[/^deviatore/i,12],[/^pulsante avvisatore/i,13],[/^commutatore illuminazione/i,14],[/^spie del quadro/i,'15–21'],[/^interruttore illuminazione quadro/i,22],[/^specchio retrovisore/i,23],[/^interruttore illuminazione esterna/i,24],[/^commutatore a chiave/i,25],[/^interruttore tergicristallo/i,26],[/^regolatore di tensione/i,27],[/^dinamo$/i,28],[/^motorino di avviamento/i,29],[/^bobina/i,30],[/^candela/i,31],[/^spinterogeno/i,32],[/^trasmettitore pressione olio/i,33],[/^fanale posteriore/i,34],[/^luce targa/i,35]];
@@ -885,7 +931,7 @@ const seen=new Set();[...picks,shell].forEach(m=>{const inf=m.userData&&m.userDa
 [/^bobina/i,'#9a6a40',.75,.4],[/^batteria/i,'#1c1e21',.1,.5],[/^(cablaggio|cavi)/i,'#1a1a1a',.1,.7],[/^cavo batteria/i,'#8a1c1c',.1,.6],[/^(bobina|motorino|regolatore|spinterogeno|commutatore|scatola fusibili|leva di avviamento|comando leva)/i,'#24272b',.5,.45],
 [/^(serbatoio benzina|bocchettone)/i,'#1f2326',.4,.45],[/^(tubo benzina|tubo pompa–carb)/i,'#151719',.1,.8],[/^pompa benzina/i,'#8c9196',.6,.4],
 [/^(scatola sterzo|piantone|tirante|balestra|ammortizzatore|molla posteriore|braccio|perno fuso)/i,'#25282c',.45,.5],
-[/^(pianale|tunnel|longherone|paratia)/i,'#58697a',.3,.55],[/^(sedile|divanetto)/i,'#1d1e20',.05,.45],[/^cruscotto/i,'#d23d24',.3,.3]];
+[/^(pianale|tunnel|longherone|paratia)/i,'#58697a',.3,.55],[/^porta (sinistra|destra)/i,'#e04a2c',.25,.3],[/^(sedile|divanetto)/i,'#1d1e20',.05,.45],[/^cruscotto/i,'#d23d24',.3,.3]];
 root.updateMatrixWorld(true);
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const all=[];root.traverse(o=>{const m=o.material;if(!m||m.userData.__c)return;m.userData.__c=1;
@@ -906,7 +952,7 @@ const card=document.getElementById('card');
 let sel=null;
 function apply(){
 LAYERS.forEach(([k])=>{G[k].visible=state.on[k];const b=lay.querySelector(`[data-k=${k}]`);b.setAttribute('aria-pressed',state.on[k]);});
-const o=state.op/100;shellMat.opacity=o;shellMat.depthWrite=o>.9;if(LID){const lm=LID.pv.children[0].material;lm.opacity=Math.min(1,o+.16);lm.depthWrite=o>.9;}edges.material.opacity=Math.min(1,.25+o);
+const o=state.op/100;shellMat.opacity=o;shellMat.depthWrite=o>.9;if(LID){const lm=LID.pv.children[0].material;lm.opacity=Math.min(1,o+.16);lm.depthWrite=o>.9;}DOORP.forEach(m=>{m.opacity=Math.min(1,o+.08);m.depthWrite=o>.9;});edges.material.opacity=Math.min(1,.25+o);
 document.getElementById('opacity').value=state.op;
 if(sel&&!G[sel.userData.layer].visible)unselect();
 }
@@ -970,7 +1016,7 @@ const TABX={'A0.01':/^(basamento motore|occhiello di sollevamento|cambio e diffe
 'E1.01':/^tubo aria riscald/i,'E3.01':/^lavacristallo/i,
 'F1.01':/^(bobina|candela|cavo candela|cavo alta tensione|spinterogeno|calotta spinterogeno|cappuccio candela)/i,'F2.01':/^(motorino di avviamento|leva di avviamento|comando leva|cavo batteria)/i,'F3.01':/^(dinamo|regolatore|batteria|cavi dinamo)/i,'F4.01':/^(faro anteriore|luce anteriore|fanale posteriore|luce targa|specchio retrovisore|commutatore|scatola fusibili|cablaggio)/i,'F5.01':/^(avvisatore|pulsante avvisatore|lampeggiatore|deviatore|indicatore laterale)/i,'F5.03':/^(spie del quadro|trasmettitore pressione|comando indicatore riserva|cavi quadro)/i,'F5.05':/^(motorino tergicristallo|spazzola tergicristallo|lavacristallo)/i,
 'F6.02':/^dinamo/i,'F6.06':/^regolatore/i,'F6.08':/^motorino di avviamento/i,'F6.14':/^(spinterogeno|calotta spinterogeno)/i,'F6.29':/^faro anteriore/i,'F6.32':/^luce anteriore di posizione/i,'F6.34':/^fanale posteriore/i,'F6.35':/^luce targa/i,'F6.65':/^(motorino tergicristallo|spazzola tergicristallo)/i,
-'L1.01':/^(scocca|griglia di aerazione|cofano motore)/i,'L1.02':/^cruscotto/i,'L1.03':/^(pianale|tunnel|longherone)/i,'L1.04':/^(paratia|scocca)/i,'L1.05':/^scocca/i,'L1.06':/^tetto apribile/i,'L1.09':/^scocca/i,'L1.18':/^scocca/i,'L1.23':/^scocca/i,'L1.25':/^(modanatura|baffi)/i,'L3.02':/^(pianale|tunnel)/i,'L3.06':/^paraurti anteriore/i,'L3.07':/^paraurti posteriore/i,
+'L1.01':/^(scocca|griglia di aerazione|cofano motore)/i,'L1.02':/^cruscotto/i,'L1.03':/^(pianale|tunnel|longherone)/i,'L1.04':/^(paratia|scocca|passaruota)/i,'L1.05':/^(scocca|cornice vetro laterale)/i,'L1.06':/^tetto apribile/i,'L1.09':/^(scocca|porta (sinistra|destra)|maniglia esterna porta)/i,'L1.18':/^scocca/i,'L1.23':/^scocca/i,'L1.25':/^(modanatura|baffi)/i,'L3.02':/^(pianale|tunnel)/i,'L3.06':/^paraurti anteriore/i,'L3.07':/^paraurti posteriore/i,
 'M1.01':/^sedile/i,'M1.02':/^divanetto/i,'M1.06':/^(tappeto|pianale)/i,'M1.07':/^(specchio retrovisore|cruscotto)/i,'M1.15':/^scocca/i,'M1.20':/^(sedile|divanetto)/i,'Z1.01':/^(manovella del cric|ruota di scorta)/i,'Z2.01':/^(manovella del cric|ruota di scorta)/i};
 const TXC={};function tabParts(code){if(TXC[code])return TXC[code];let ms=picks.filter(m=>m.userData.info&&m.userData.info.tav&&m.userData.info.tav.includes(code));if(!ms.length){const re=TABX[code]||TABX[code.split('/')[0]];if(re){ms=picks.filter(m=>m.userData.info&&re.test(m.userData.info.t));if(re.test((shell.userData.info||{}).t||''))ms.push(shell);}}return TXC[code]=ms;}
 function revealGroup(ms,label){if(!ms.length)return;reveal(ms);const inf0=sel&&sel.userData.info;const done=new Set(selM.map(x=>x[0]));const infos=new Set(ms.map(m=>m.userData.info));picks.forEach(o=>{const inf=o.userData&&o.userData.info;if(!inf||!infos.has(inf)||done.has(o)||o===shell)return;o.traverse(x=>{if(x.isMesh&&x.userData&&x.userData.info===inf&&!done.has(x)&&x.material&&x.material.emissive){done.add(x);selM.push([x,x.material.emissive.clone()]);x.material.emissive.set('#ffffff').multiplyScalar(.35);}});});ms.forEach(m=>{const L=m.userData.layer;if(L&&!state.on[L]){state.on[L]=true;apply();}});if(typeof isoOn==='function')isoOn();if(typeof pvOn==='function')pvOn();if(label)say(label);}
