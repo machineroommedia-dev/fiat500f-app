@@ -913,8 +913,19 @@ deco(bk,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(O),140,.0065,6,false),
 const S=[];for(let k=0;k<=16;k++){const zz=(hw(SPL)+.006)*(1-2*k/16);S.push(new THREE.Vector3(.044+BK*zz*zz,SPL,zz));}deco(bk,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(S),40,.0065,6,false),[0,0,0],PIP);}
 {const F=[[-.19,.046,.181],[.10,.049,.181],[.17,.046,.181],[.193,.03,.172],[.196,.028,0],[.193,.03,-.172],[.17,.046,-.181],[.10,.049,-.181],[-.19,.046,-.181]].map(a=>new THREE.Vector3(a[0],a[1],a[2]));deco(cu,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(F,false,'catmullrom',.1),120,.0065,6,false),[0,0,0],PIP);}
 [-.15,.15].forEach(dz=>{deco(cu,cylX(.009,.40,8),[0,-.07,dz],FR);deco(cu,new THREE.CylinderGeometry(.008,.008,.09,8),[.15,-.11,dz],FR);deco(cu,new THREE.CylinderGeometry(.008,.008,.09,8),[-.15,-.11,dz],FR);});});
-{const iB=I('Divanetto posteriore','Sedile posteriore. Sotto il pianale qui davanti passano tubo rigido dei freni, tubo benzina e cavi del freno a mano.','Manuale: Freni · Alimentazione');
-const rc=box('abitacolo',[.32,.09,.9],[-.42,.37,0],iB,SEAT);const rb=box('abitacolo',[.08,.34,.9],[-.60,.56,0],iB,SEAT);rb.rotation.z=.28;deco(rc,new THREE.CylinderGeometry(.008,.008,.9,8),[.16,.04,0],{color:'#f1e8d2',roughness:.45},[Math.PI/2,0,0]);deco(rb,new THREE.CylinderGeometry(.008,.008,.9,8),[.04,.17,0],{color:'#f1e8d2',roughness:.45},[Math.PI/2,0,0]);}
+{const iB=I('Divanetto posteriore','Sedile posteriore a panchina in similpelle nera con profilo bianco lungo i bordi, come i sedili anteriori. Lo schienale ha gli angoli alti arrotondati ed è fissato in basso con due snodi; nel catalogo (tav. M1.02) ci sono snodi, profilato e cinghia dello schienale. Sotto il pianale qui davanti passano tubo rigido dei freni, tubo benzina e cavi del freno a mano: prima di forare o saldare il pavimento, controlla dove corrono. Se lo schienale balla, controlla gli snodi e le viti di fissaggio.','Manuale: Carrozzeria · Freni · Alimentazione');
+/* R22: divanetto con schienale a sagoma arrotondata, profilo bianco sui bordi, snodi in basso (tav. M1.02) */
+const PIPB={color:'#f1e8d2',roughness:.45,metalness:0};
+const rc=box('abitacolo',[.32,.09,.9],[-.42,.37,0],iB,SEAT);
+const RW=.45,RH=.17,RR=.085,rhw=v=>{if(v>RH-RR){const d=v-(RH-RR);return RW-RR+Math.sqrt(Math.max(0,RR*RR-d*d));}if(v<-RH+.02){const d=-RH+.02-v;return RW-.02+Math.sqrt(Math.max(0,.0004-d*d));}return RW;};
+const RB=[];for(let k=0;k<=30;k++){const v=-RH+2*RH*k/30;RB.push([rhw(v),v]);}
+const rsh=new THREE.Shape();rsh.moveTo(-RB[0][0],RB[0][1]);RB.forEach(q=>rsh.lineTo(q[0],q[1]));RB.slice().reverse().forEach(q=>rsh.lineTo(-q[0],q[1]));rsh.closePath();
+const rgB=new THREE.ExtrudeGeometry(rsh,{depth:.056,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:6});rgB.translate(0,0,-.028);rgB.rotateY(Math.PI/2);rgB.computeVertexNormals();
+const rb=add('abitacolo',rgB,[-.60,.56,0],iB,SEAT);rb.rotation.z=.28;
+{const OL=[];for(let k=0;k<=30;k++){const v=-RH+.02+(2*RH-.03)*k/30;OL.push([rhw(v)+.004,v]);}const L=OL.concat([[0,RH+.004]],OL.slice().reverse().map(q=>[-q[0],q[1]]));
+deco(rb,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(q=>new THREE.Vector3(.041,q[1],-q[0]))),160,.0065,6,false),[0,0,0],PIPB);}
+{const F=[[-.15,.047,.455],[.13,.048,.455],[.163,.03,.45],[.166,.03,0],[.163,.03,-.45],[.13,.048,-.455],[-.15,.047,-.455]].map(q=>new THREE.Vector3(q[0],q[1],q[2]));deco(rc,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(F,false,'catmullrom',.1),140,.0065,6,false),[0,0,0],PIPB);}
+[.47,-.47].forEach(dz=>{deco(rb,cylZ(.02,.014,16),[-.005,-.145,dz],{color:'#1e2124',metalness:.6,roughness:.4});deco(rb,cylZ(.007,.02,10),[-.005,-.145,dz],CHROME);});}
 {const dash=box('abitacolo',[.1,.06,1.04],[.57,.77,0],I('Cruscotto','Pannello in lamiera verniciato in tinta carrozzeria, con bordo inferiore imbottito nero e vano portaoggetti. Qui si trovano tachimetro, quattro spie (luci di posizione, carica, riserva, pressione olio) e commutatore a chiave.','Manuale: Accensione e impianto elettrico'),{color:'#d8452b',roughness:.3,metalness:.15});deco(dash,new THREE.CylinderGeometry(.018,.018,1.04,12),[-.05,-.035,0],{color:'#1b1d20',roughness:.7},[Math.PI/2,0,0]);
 }
 /* R6: tachimetro tondo nel portastrumento avorio sopra il cruscotto (lato guida) */
