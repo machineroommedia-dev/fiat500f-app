@@ -1450,6 +1450,27 @@ box(7,3.5,[0,7,1],5);box(2,6,[-7,2.5,3],3.2,1);box(2,6,[6,2,-4],2.2,1);box(8,1.2
 const pm=new THREE.PMREMGenerator(R);const old=S.environment;S.environment=pm.fromScene(es,.03).texture;if(old&&old.dispose)old.dispose();pm.dispose();
 dl.shadow.bias=-.0004;dl.shadow.normalBias=.015;
 }}catch(e){console.warn('Q1',e);}
+/* Procedure di sostituzione (2/1/2027, richiesta di Nicola «manuali con le procedure per sostituire i ricambi»): ogni scheda indica la procedura nella sezione «Sostituzione dei ricambi» del Manuale di manutenzione */
+try{{const MAN='https://claude.ai/artifact/6Ap3wN4revzCeQ5hgXUNVB',SR='Sostituzione dei ricambi › ';
+const PROC=[[/^(cilindro e testata|coperchio punterie|bilanciere|asta punteria|albero a camme)/i,'Motore › Testata e guarnizione della testata'],[/^puleggia con filtro centrifugo/i,'Motore › Filtro centrifugo'],[/^(cinghia dinamo|puleggia dinamo)/i,'Motore › Cinghia della dinamo e della ventola'],
+[/^(pompa benzina|tubo filtro|tubo pompa|tubo serbatoio.pompa|filtro benzina)/i,'Motore › Pompa della benzina'],[/^(carburatore|filtro aria|condotto aria carburatore)/i,'Motore › Carburatore Weber'],
+[/^(basamento|supporto posteriore motore|occhiello di sollevamento|cambio e differenziale|campana frizione)/i,'Motore › Staccare il gruppo motore-cambio'],
+[/^(spinterogeno|calotta spinterogeno)/i,'Accensione › Puntine e condensatore; Spinterogeno e anticipo'],[/^(candela|cappuccio candela|cavo candela)/i,'Accensione › Candele'],
+[/^(volano|pedale frizione|disco frizione|spingidisco|cavo frizione)/i,'Frizione e trasmissione › Frizione'],[/^semiasse/i,'Frizione e trasmissione › Giunti elastici dei semiassi'],
+[/^tamburo.*anter/i,'Freni › Ganasce dei freni anteriori'],[/^tamburo.*poster/i,'Freni › Ganasce dei freni posteriori; Sospensioni e mozzi › Cuscinetti delle ruote posteriori'],[/^tamburo/i,'Freni › Ganasce dei freni anteriori e posteriori'],
+[/^cilindretto/i,'Freni › Cilindretti delle ruote'],[/^tubo flessibile/i,'Freni › Tubi flessibili'],[/^(pompa freni|serbatoio liquido freni|tubo rigido sotto il pianale|pedale freno|raccordo (anteriore|posteriore))/i,'Freni › Pompa dei freni; Spurgo dell\u2019impianto'],
+[/^(cavo freno a mano|leva freno a mano)/i,'Freni › Cavo e registrazione del freno a mano'],
+[/^(braccio oscillante|molla posteriore|ammortizzatore posteriore|supporto braccio)/i,'Sospensioni e mozzi › Bracci oscillanti posteriori, molle e ammortizzatori'],
+[/^(ammortizzatore anteriore|balestra|staffa balestra|braccio superiore)/i,'Sospensioni e mozzi › Ammortizzatori anteriori e balestra trasversale'],
+[/^(perno fuso|fuso a snodo|supporto perno fuso)/i,'Sospensioni e mozzi › Perni dei fusi e boccole; Cuscinetti delle ruote anteriori'],
+[/^(tirante sterzo|tirante centrale sterzo|leva comando sterzo|leva di rinvio)/i,'Sterzo e impianto elettrico › Testine dei tiranti dello sterzo'],
+[/^dinamo/i,'Sterzo e impianto elettrico › Dinamo'],[/^(motorino di avviamento|cavo batteria.motorino)/i,'Sterzo e impianto elettrico › Motorino di avviamento'],[/^regolatore di tensione/i,'Sterzo e impianto elettrico › Regolatore di tensione'],[/^batteria/i,'Sterzo e impianto elettrico › Batteria'],
+[/^(ruota |cerchio)/i,'Coppie di serraggio e valori di regolazione (viti delle ruote)']];
+const cs=document.getElementById('cs');let el=null;
+if(cs){el=document.createElement('p');el.className='sec';el.id='cproc';el.hidden=true;cs.parentNode.insertBefore(el,cs.nextSibling);}
+window.__proc=t=>{if(!el)return;const f=PROC.find(x=>x[0].test(t||''));if(!f){el.hidden=true;el.textContent='';return;}
+el.textContent='Procedura di sostituzione: Manuale › '+SR+f[1]+' ';const a=document.createElement('a');a.href=MAN;a.target='_blank';a.rel='noopener';a.textContent='Apri il manuale';el.appendChild(a);el.hidden=false;};
+}}catch(e){console.warn('procedure',e);}
 /* ---------- UI ---------- */
 const state={on:Object.fromEntries(LAYERS.map(l=>[l[0],true])),op:18};
 const lay=document.getElementById('layers');
@@ -1481,7 +1502,7 @@ function unselect(){isoOff();if(typeof pvOff==='function')pvOff();selM.forEach((
 function select(m){unselect();sel=m;if(m!==shell){const inf=m.userData.info,seen=new Set();picks.filter(p=>p.userData.info===inf).forEach(p=>{let t=p;while(t.parent&&t.parent.userData&&t.parent.userData.info===inf)t=t.parent;t.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.info===inf&&!seen.has(o)){seen.add(o);selM.push([o,o.material.emissive.clone()]);o.material.emissive.set('#ffffff').multiplyScalar(.35);}});});}
 const {t,d,s}=m.userData.info;card.style.setProperty('--c',COL[m.userData.layer]);
 document.getElementById('ck').textContent=NAME[m.userData.layer];
-document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;f.querySelector('figcaption').textContent=/^vero_/.test(im)?(/vano_ant|serbatoio|tappo_s|liquido|scorta/.test(im)?'Foto reale del tuo vano anteriore':/sottoscocca|semiassi|coppa_cambio|marmitta|sosp_ant|balestra|tiranteria/.test(im)?'Foto reale del sottoscocca della tua auto':/esterno|vero_ruota\./.test(im)?'Foto reale della tua auto':/interni|volante/.test(im)?'Foto reale del tuo abitacolo':'Foto reale del tuo vano motore'):'Foto dalla tua tavola (immagine generata con IA, indicativa)';}else f.hidden=true;}
+document.getElementById('ct').textContent=t;document.getElementById('cd').textContent=d;document.getElementById('cs').textContent=s;if(window.__proc)window.__proc(t);{const im=m.userData.info.img,f=document.getElementById('cph');if(im){document.getElementById('cimg').src='foto/'+im;document.getElementById('cimg').alt='Foto: '+t;f.hidden=false;f.querySelector('figcaption').textContent=/^vero_/.test(im)?(/vano_ant|serbatoio|tappo_s|liquido|scorta/.test(im)?'Foto reale del tuo vano anteriore':/sottoscocca|semiassi|coppa_cambio|marmitta|sosp_ant|balestra|tiranteria/.test(im)?'Foto reale del sottoscocca della tua auto':/esterno|vero_ruota\./.test(im)?'Foto reale della tua auto':/interni|volante/.test(im)?'Foto reale del tuo abitacolo':'Foto reale del tuo vano motore'):'Foto dalla tua tavola (immagine generata con IA, indicativa)';}else f.hidden=true;}
 document.getElementById('cv').textContent=m.userData.info.v||'';{const b=document.getElementById('ccat'),tv=m.userData.info.tav;b.hidden=!tv;if(tv)b.textContent='Apri nel catalogo: tav. '+tv.join(', ');}
 {const c=m.userData.info.c,el=document.getElementById('cc');el.innerHTML=c?'Codice Fiat: '+c.split(/(\b\d{6,8}\b)/).map((x,i)=>i%2?`<button class="cchip" data-cc="${x}" aria-label="Cerca ${x} nel catalogo">${x}</button>`:x.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))).join(''):'';}card.hidden=false;if(typeof pvOn==='function')pvOn();if(typeof fillShops==='function')fillShops(m.userData.info);if(typeof fillPx==='function')fillPx(m.userData.info);isoOn();if(typeof markHits==='function')markHits();}
 document.getElementById('close').addEventListener('click',unselect);
