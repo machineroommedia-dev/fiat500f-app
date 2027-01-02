@@ -1431,6 +1431,25 @@ const pb=document.getElementById('palBtn');if(pb){pb.setAttribute('aria-pressed'
 root.traverse(o=>{if(o.isMesh&&o!==shell&&!(o.material&&o.material.transparent)){o.castShadow=true;o.receiveShadow=true;}});
 /* R10: cromature più specchianti, vernice con riflessi pieni */
 root.traverse(o=>{const m=o.material;if(!o.isMesh||!m||m.envMapIntensity===undefined)return;if(m.metalness>=.9)m.envMapIntensity=1.5;else if(m.isMeshPhysicalMaterial)m.envMapIntensity=.45;});
+/* Q1 (2/1/2027, richiesta di Nicola «qualità come un render, ricambi riconoscibili a vista»): superfici con grana generate dal codice (nessuna foto) e riflessi da studio fotografico */
+try{{const TN=(N,oct,amp,base,seed)=>{let q=seed;const r=()=>(q=(q*16807)%2147483647)/2147483647;if(/jsdom/i.test(navigator.userAgent))return null;const cv=document.createElement('canvas');cv.width=cv.height=N;const cx=cv.getContext&&cv.getContext('2d');if(!cx)return null;const id=cx.createImageData(N,N),acc=new Float32Array(N*N);let a=1,tot=0;
+for(let o=0;o<oct;o++){const g=4<<o,Gd=new Float32Array(g*g);for(let i=0;i<g*g;i++)Gd[i]=r();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x*g/N,fy=y*g/N,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,x1=(x0+1)%g,y1=(y0+1)%g,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);acc[y*N+x]+=((Gd[y0*g+x0]*(1-sx)+Gd[y0*g+x1]*sx)*(1-sy)+(Gd[y1*g+x0]*(1-sx)+Gd[y1*g+x1]*sx)*sy)*a;}tot+=a;a*=.55;}
+for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(255,(base+(acc[i]/tot-.5)*amp)*255));id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255;}cx.putImageData(id,0,0);return cv;};
+const CAST=TN(256,5,1.6,.5,11),CASTR=TN(256,4,.6,.82,23),RUBB=TN(128,4,1.2,.5,37);
+const TX={},tex=(cv,rep,k)=>{const key=k+rep;if(!TX[key]){const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;TX[key]=t;}return TX[key];};
+const bb=new THREE.Box3(),sz=new THREE.Vector3(),rep=g=>{if(!g.boundingBox)g.computeBoundingBox();g.boundingBox.getSize(sz);const d=Math.max(sz.x,sz.y,sz.z)||.1;return Math.min(16,Math.max(1,Math.pow(2,Math.round(Math.log2(d/.07)))));};
+if(CAST&&RUBB){root.traverse(o=>{const m=o.material;if(!o.isMesh||o===shell||!m||m.transparent||m.isMeshPhysicalMaterial||m.map||m.bumpMap||!o.geometry.attributes.uv)return;
+const d=m.userData.real||[m.color,m.metalness,m.roughness],c=d[0]||m.color,lum=c?(c.r+c.g+c.b)/3:1;
+if(d[1]>=.28&&d[1]<.9&&d[2]>=.28&&lum>=.12){const rp=rep(o.geometry);m.bumpMap=tex(CAST,rp,'c');m.bumpScale=.0022;m.roughnessMap=tex(CASTR,rp,'r');m.needsUpdate=true;}
+else if(d[1]<=.15&&d[2]>=.7&&lum<.06){const rp=rep(o.geometry);m.bumpMap=tex(RUBB,rp,'g');m.bumpScale=.0015;m.needsUpdate=true;}});}
+/* ambiente «da studio»: stanza grigia in sfumatura con tre pannelli luminosi, come nei servizi fotografici dei ricambi: riflessi morbidi su cromo, alluminio e vernice */
+const es=new THREE.Scene(),sg=new THREE.SphereGeometry(10,32,16),cl=[],ca=new THREE.Color('#2b2f34'),cb=new THREE.Color('#9aa1a8'),pos=sg.attributes.position;for(let i=0;i<pos.count;i++){const t=(pos.getY(i)/10+1)/2,c=ca.clone().lerp(cb,Math.pow(t,1.4));cl.push(c.r,c.g,c.b);}sg.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));
+es.add(new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+const box=(w,h,p,k,look)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));m.material.color.setScalar(k);m.position.set(p[0],p[1],p[2]);m.lookAt(0,look||0,0);es.add(m);};
+box(7,3.5,[0,7,1],5);box(2,6,[-7,2.5,3],3.2,1);box(2,6,[6,2,-4],2.2,1);box(8,1.2,[0,1.2,-8],1.4,1);
+const pm=new THREE.PMREMGenerator(R);const old=S.environment;S.environment=pm.fromScene(es,.03).texture;if(old&&old.dispose)old.dispose();pm.dispose();
+dl.shadow.bias=-.0004;dl.shadow.normalBias=.015;
+}}catch(e){console.warn('Q1',e);}
 /* ---------- UI ---------- */
 const state={on:Object.fromEntries(LAYERS.map(l=>[l[0],true])),op:18};
 const lay=document.getElementById('layers');
